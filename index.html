@@ -4,9 +4,10 @@
 <meta charset="utf-8">
 <title>Cubo Shooter 3D</title>
 <meta name="claude:search" content="Jogo de tiro 3D em terceira pessoa com gráficos de cubos estilo voxel, feito para jogar na horizontal no celular com joystick e botões na tela. Battle royale de cubos: você enfrenta 9 bots que também lutam entre si e disputam baús com pistola, escopeta, bandagem e escudo, e vence quem sobrar de pé. O mapa é grande, com casas, árvores, muitos baús e minimapa. Tem lobby com modos solo e dupla, tela de carregamento, efeitos sonoros e um mapa grande com torre do relógio, ruas e carros. Tem iluminação com sombras, corrida, minimapa expansível e configurações de volume, câmera e HUD. As partidas acontecem de dia ou de noite, com tiros em rastro luminoso. Armas com raridades, estatísticas, loja com skins, cosméticos e moedas. Personagem humanoide estilizado. Lembra um Minecraft misturado com um shooter simples.">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <style>
 :root{--bg:#10151c;--fg:#fff;--btn:rgba(255,255,255,.2);--btnb:rgba(255,255,255,.6);--hp:#ff4d4d}
+*{touch-action:manipulation;-webkit-touch-callout:none}
 html,body{height:100%;margin:0;background:var(--bg);color:var(--fg);overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;font-family:system-ui,-apple-system,sans-serif}
 canvas{display:block;position:fixed;inset:0;width:100%;height:100%}
 #hud{position:fixed;z-index:3;top:calc(env(safe-area-inset-top,0px) + 8px);left:calc(env(safe-area-inset-left,0px) + 14px);right:calc(env(safe-area-inset-right,0px) + 14px);display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:15px;text-shadow:0 1px 3px #000;pointer-events:none}
@@ -193,5 +194,18 @@ body.inlobby.cosm{background:#0a1030 radial-gradient(ellipse at 24% 72%,#2f4aa8 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="sons.js"></script>
 <script src="jogo.js"></script>
+<script>
+/* bloqueia zoom por toque duplo e pinça (iOS / tela de início) */
+(()=>{let last=0,x=0,y=0;const o={passive:false};
+['gesturestart','gesturechange','gestureend','dblclick'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),o));
+document.addEventListener('touchstart',e=>{const t=e.changedTouches[0];x=t.clientX;y=t.clientY},{passive:true});
+document.addEventListener('touchend',e=>{
+  const n=Date.now(),t=e.changedTouches[0],quick=n-last<350;last=n;
+  if(!quick||!e.cancelable||e.target.closest('input,select,textarea'))return;
+  e.preventDefault();
+  // toques rápidos em botões continuam funcionando (arrastar não conta)
+  if(Math.hypot(t.clientX-x,t.clientY-y)<10)e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}));
+},o)})();
+</script>
 </body>
 </html>
