@@ -774,7 +774,7 @@ function poll(now){
   const dt=Math.min(.05,(now-last)/1000);last=now;
   const gp=[...(navigator.getGamepads?navigator.getGamepads():[])].find(g=>g&&g.connected);
   if(!gp){if(on){release();on=false;bc.remove('pad');setFoc(null)}prev=[];return}
-  const b=gp.buttons.map(x=>x.value>.35||x.pressed),ax=gp.axes.map(dz),hit=i=>b[i]&&!prev[i];
+  const b=gp.buttons.map(x=>x.value>.35||x.pressed),ax=gp.axes.map(dz),old=prev,hit=i=>b[i]&&!old[i];
   if(!on){if(!b.some(Boolean)&&!ax.some(Boolean))return;on=true;bc.add('pad');release()}
   prev=b;
   const lx=ax[0]||(b[15]?1:b[14]?-1:0),ly=ax[1]||(b[13]?1:b[12]?-1:0);
