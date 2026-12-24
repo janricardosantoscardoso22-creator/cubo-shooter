@@ -825,3 +825,20 @@ addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&on){release();on=
 addEventListener('keydown',e=>{if(/^Gamepad/.test(e.key))e.preventDefault()});
 if('gamepadInputEmulation'in navigator)navigator.gamepadInputEmulation='gamepad';
 })();
+
+/* ===== XBOX: aviso para sair do modo cursor ===== */
+(()=>{
+const css=document.createElement('style');
+css.textContent=`body.pad,body.pad *{cursor:none!important}
+#xbx{position:fixed;left:50%;top:8px;transform:translateX(-50%);z-index:60;width:max-content;max-width:92vw;background:#0b1430ee;border:2px solid #ffd24a;border-radius:12px;padding:10px 16px;color:#fff;text-align:center;font:700 16px sans-serif}
+#xbx button{display:block;margin:8px auto 0;padding:8px 18px;border:0;border-radius:8px;background:#ffd24a;color:#1a1300;font-weight:900;font-size:15px}`;
+document.head.appendChild(css);
+if(!/Xbox/i.test(navigator.userAgent))return;
+const box=document.createElement('div');box.id='xbx';
+box.innerHTML='<div>1. Clique no botão abaixo com o cursor<br>2. Segure ☰ Menu e escolha “Usar controles do jogo”</div><button>TELA CHEIA E SOM</button>';
+document.body.appendChild(box);
+box.querySelector('button').onclick=()=>{aud();const p=document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();if(p&&p.catch)p.catch(()=>{})};
+// some assim que o analógico chega ao jogo (modo de controle do jogo ativo)
+const t=setInterval(()=>{const g=[...(navigator.getGamepads?navigator.getGamepads():[])].find(g=>g&&g.connected);
+if(g&&g.axes.some(v=>Math.abs(v)>.5)){box.remove();clearInterval(t)}},100);
+})();
