@@ -102,78 +102,116 @@ function botGeos(cMain){
   return BOTGEO[cMain]={body:bake([H.pb,H.ph,H.aR,H.aL]),legL:bake([H.legL],true,H.parts.L.k),legR:bake([H.legR],true,H.parts.R.k),shinL:bake([H.parts.L.k],true),shinR:bake([H.parts.R.k],true)};
 }
 function buildHuman(cMain){
+  const low=cMain!==undefined,N=low?10:20;
   const M=c=>new THREE.MeshLambertMaterial({color:c});
-  const mBlu=M(cMain===undefined?0x2f6fbe:cMain),mChr=M(0x3b4049),mDrk=M(0x1d1f23),mPnt=M(0x343a45),mSkn=M(0xeeb089),mHar=M(0x4a3022),mEye=M(0x241a16),mStp=M(0x2a2b2c),mPad=M(0x55585e),mBoot=M(0x3a332d),mLine=M(0x2f6fbe),mMet=M(0x74777d),mLip=M(0xb9715c);
-  const extra=[];
+  const mBlu=M(low?cMain:0x2f6fbe),mChr=M(0x3b4049),mDrk=M(0x1d1f23),mPnt=M(0x343a45),mSkn=M(0xeeb089),mHar=M(0x4a3022),mEye=M(0x3a2416),mStp=M(0x2a2b2c),mPad=M(0x55585e),mBoot=M(0x3a332d),mLine=M(0x2f6fbe),mMet=M(0x74777d),mLip=M(0xbd6f5e),mWht=M(0xf3eee8),mShd=M(0xd9926f);
+  const extra=[],V=(x,y,z)=>new THREE.Vector3(x,y,z),UP=V(0,1,0);
   const add=(par,geo,mat,x,y,z,ex)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x||0,y||0,z||0);par.add(m);if(ex)extra.push(m);return m};
-  const bx=(par,w,h,d,mat,x,y,z,ex=1)=>add(par,new THREE.BoxGeometry(w,h,d),mat,x,y,z,ex);
-  const cy=(par,r1,r2,h,mat,x,y,z,ex)=>add(par,new THREE.CylinderGeometry(r1,r2,h,10),mat,x,y,z,ex);
-  // tronco (V atlético)
+  // superfícies orgânicas: revolução (perfil [raio,y]), elipsoide e tubo curvo
+  const lg=(prof,ph0,ph1,k=1)=>new THREE.LatheGeometry(prof.map(a=>new THREE.Vector2(a[0]*k,a[1])),ph1?8:N,ph0||0,ph1||Math.PI*2);
+  const lt=(par,prof,mat,y,sz,ex)=>{const m=add(par,lg(prof),mat,0,y,0,ex);m.scale.z=sz||1;return m};
+  const el=(par,rx,ry,rz,mat,x,y,z,ex=1)=>{const m=add(par,new THREE.SphereGeometry(1,low?8:14,low?6:10),mat,x,y,z,ex);m.scale.set(rx,ry,rz);return m};
+  const tb=(par,pts,r,mat,ex=1)=>add(par,new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(a=>V(...a))),low?8:16,r,low?4:7,false),mat,0,0,0,ex);
+  const warp=(g,f)=>{const a=g.attributes.position;for(let i=0;i<a.count;i++){const v=f(a.getX(i),a.getY(i),a.getZ(i));a.setXYZ(i,v[0],v[1],v[2])}g.computeVertexNormals();return g};
+  // ---- tronco ----
   const pb=new THREE.Group();
-  const trk=cy(pb,.34,.25,.88,mBlu);trk.scale.z=.8;
-  const sid=bx(pb,.52,.8,.32,mChr,0,-.01,0,0);
-  const hod=add(pb,new THREE.TorusGeometry(.19,.07,8,14),mChr,0,.45,.03);hod.rotation.x=Math.PI/2;
-  const hood=add(pb,new THREE.SphereGeometry(.2,10,8),mChr,0,.34,.23,1);hood.scale.set(1.1,.85,.6);
-  const stp=bx(pb,.085,.86,.05,mStp,0,.04,-.275,0);stp.rotation.z=.68;
-  bx(pb,.085,.86,.05,mStp,0,.04,-.28).rotation.z=-.68;
-  bx(pb,.085,.86,.05,mStp,0,.04,.275).rotation.z=-.68;
-  bx(pb,.14,.09,.06,mMet,.03,.08,-.3).rotation.z=-.68;
-  bx(pb,.018,.62,.02,mMet,0,-.02,-.274);
-  [-.07,.07].forEach(x=>bx(pb,.016,.2,.02,mDrk,x,.3,-.29));
-  [-.25,.25].forEach(x=>bx(pb,.13,.06,.3,mStp,x,.43,0));
-  const blt=cy(pb,.265,.265,.11,mDrk,0,-.42,0);blt.scale.z=.82;
-  bx(pb,.13,.085,.04,mMet,0,-.42,-.225);
-  bx(pb,.44,.16,.34,mPnt,0,-.53,0);
-  [-.29,.29].forEach(x=>{bx(pb,.1,.19,.16,mStp,x,-.49,-.03);bx(pb,.11,.05,.17,mDrk,x,-.4,-.03)});
-  // cabeça
-  const ph=new THREE.Group();
-  cy(ph,.11,.13,.22,mSkn,0,-.25,0);
-  const hd=add(ph,new THREE.SphereGeometry(.27,12,10),mSkn);hd.scale.set(.92,1.08,.96);
-  const hr=add(ph,new THREE.SphereGeometry(.28,12,10),mHar,0,.11,.025);hr.scale.set(.96,.72,1.0);
-  bx(ph,.3,.1,.17,mHar,.02,.28,-.13).rotation.set(.3,0,.12);
-  bx(ph,.19,.08,.12,mHar,.06,.33,-.17).rotation.set(.45,0,.28);
-  bx(ph,.34,.2,.1,mHar,0,-.02,.22);
-  const eyL=add(ph,new THREE.SphereGeometry(.03,6,6),mEye,-.085,.01,-.248);
-  const eyR=eyL.clone();eyR.position.x=.085;ph.add(eyR);
-  [-1,1].forEach(k=>{bx(ph,.095,.028,.03,mHar,k*.088,.065,-.252).rotation.z=k*.12;add(ph,new THREE.SphereGeometry(.055,6,6),mSkn,k*.25,-.01,0,1)});
-  bx(ph,.05,.09,.06,mSkn,0,-.045,-.26);
-  bx(ph,.1,.022,.02,mLip,0,-.13,-.235);
-  // pernas com joelho (quadril y=1, sola em y=-1)
+  const TP=[[.001,-.44],[.235,-.43],[.222,-.3],[.232,-.16],[.275,.02],[.325,.17],[.345,.28],[.315,.37],[.21,.43],[.001,.47]];
+  const rad=y=>{for(let i=1;i<TP.length;i++)if(y<=TP[i][1]){const a=TP[i-1],c=TP[i];return a[0]+(c[0]-a[0])*(y-a[1])/(c[1]-a[1])}return .1};
+  const zs=(x,y)=>Math.sqrt(Math.max(.002,rad(y)**2-x*x))*.74;
+  const trk=add(pb,lg(TP),mBlu);trk.scale.z=.74;
+  [Math.PI/2,Math.PI*1.5].forEach(c=>{add(pb,lg(TP.slice(1,8),c-.42,.84,1.012),mChr,0,0,0,1).scale.z=.74});
+  const sid=lt(pb,[[.237,-.43],[.226,-.33],[.001,-.33]],mChr,0,.76);
+  const onT=(pts,f,o=.014)=>pts.map(([x,y])=>[x,y,f*(zs(x,y)+o)]);
+  const hod=add(pb,new THREE.TorusGeometry(.14,.055,8,18),mChr,0,.45,.015);hod.rotation.x=Math.PI/2;
+  el(pb,.19,.14,.11,mChr,0,.34,.23);
+  const stp=tb(pb,onT([[-.25,.39],[-.14,.25],[0,.1],[.13,-.08],[.2,-.3]],-1),.031,mStp,0);
+  tb(pb,onT([[.25,.39],[.14,.25],[0,.1],[-.13,-.08],[-.2,-.3]],-1),.031,mStp);
+  tb(pb,onT([[.25,.39],[.14,.24],[0,.08],[-.13,-.1],[-.2,-.28]],1),.035,mStp);
+  el(pb,.075,.045,.025,mMet,.015,.085,-zs(0,.09)-.04).rotation.z=-.7;
+  tb(pb,onT([[0,-.34],[0,-.1],[0,.18],[0,.34]],-1,.002),.008,mMet);
+  [-1,1].forEach(k=>{tb(pb,onT([[k*.06,.4],[k*.07,.3],[k*.065,.19]],-1,.035),.008,mDrk);
+    tb(pb,[[k*.2,.38,-zs(.2,.38)],[k*.23,.45,0],[k*.2,.38,zs(.2,.38)]],.035,mStp)});
+  const blt=lt(pb,[[.23,-.48],[.252,-.46],[.252,-.39],[.23,-.37]],mDrk,0,.8);
+  el(pb,.068,.045,.025,mMet,0,-.425,-.205);
+  lt(pb,[[.001,-.66],[.16,-.63],[.245,-.53],[.232,-.42]],mPnt,0,.76,1);
+  [-1,1].forEach(k=>el(pb,.06,.1,.085,mStp,k*.265,-.49,-.02));
+  // ---- cabeça esculpida ----
+  const ph=new THREE.Group(),R0=.27;
+  const jaw=y=>{const t=Math.max(0,-y/R0);return 1-.3*t*t};
+  const zf=(x,y)=>-.94*Math.sqrt(Math.max(0,R0*R0-(y/1.06)**2-(x/(.86*jaw(y/1.06)))**2));
+  const head=warp(new THREE.SphereGeometry(R0,low?16:36,low?12:28),(x,y,z)=>{
+    const t=Math.max(0,-y/R0),f=z<0?1:0,chin=f*Math.max(0,1-Math.abs(x)/.11)*Math.max(0,1-Math.abs(t-.8)/.25);
+    return[x*.86*jaw(y),y*1.06,z*.94*(f?1:1-.3*t)-chin*.028]});
+  const hd=add(ph,head,mSkn);
+  lt(ph,[[.135,-.42],[.108,-.32],[.102,-.18],[.11,-.1]],mSkn,0,.95).position.z=.02;
+  [-1,1].forEach(k=>{
+    const x=k*.082,y=.012,z=zf(x,y);
+    el(ph,.038,.022,.012,mWht,x,y,z-.002);
+    el(ph,.017,.018,.007,mEye,x-k*.004,y,z-.013);
+    el(ph,.008,.008,.004,mDrk,x-k*.004,y,z-.019);
+    if(!low)el(ph,.004,.004,.002,mWht,x-.009,y+.007,z-.022);
+    tb(ph,[[x-.043,y+.004,z-.004],[x,y+.027,z-.016],[x+.043,y+.006,z]],.0075,mShd);
+    tb(ph,[[x-.038,y+.001,z-.008],[x,y+.022,z-.019],[x+.038,y+.003,z-.004]],.0035,mDrk);
+    tb(ph,[[k*.028,.056,zf(.028,.056)-.012],[k*.085,.076,zf(.085,.076)-.013],[k*.14,.062,zf(.14,.062)-.008]],.012,mHar);
+    el(ph,.028,.06,.042,mSkn,k*.232,-.012,.018);el(ph,.012,.032,.022,mShd,k*.256,-.012,.012);
+    el(ph,.017,.015,.018,mSkn,k*.022,-.058,zf(0,-.058)-.006);
+  });
+  tb(ph,[[0,.04,zf(0,.04)+.004],[0,-.01,zf(0,-.01)-.014],[0,-.048,zf(0,-.048)-.03]],.015,mSkn);
+  el(ph,.023,.02,.022,mSkn,0,-.052,zf(0,-.052)-.024);
+  const my=-.112,mz=zf(0,my)-.004,mc=zf(.058,my)-.002;
+  tb(ph,[[-.058,my+.004,mc],[-.018,my+.008,mz-.006],[0,my+.004,mz-.004],[.018,my+.008,mz-.006],[.058,my+.004,mc]],.007,mLip);
+  tb(ph,[[-.045,my-.008,mc],[0,my-.018,mz-.004],[.045,my-.008,mc]],.01,mLip);
+  // cabelo: calota com linha de cabelo + mechas do topete
+  const hair=warp(new THREE.SphereGeometry(.283,low?18:36,low?14:28),(x,y,z)=>{
+    const f=-z/.283,line=f>.55?.165:f>0?.02+f*.26:f>-.5?.0:-.09;
+    const n=y>.12?1+.035*Math.sin(x*70)*Math.sin(z*55+y*30):1,k=y<line?.86:n;
+    return[x*k*.9,y*k*1.08+(y>.18&&z<0?.035*f:0),z*k*.97]});
+  const hr=add(ph,hair,mHar,0,.012,.012);
+  [[-.11,.27,-.14,.026],[-.055,.29,-.17,.033],[0,.3,-.18,.038],[.055,.3,-.17,.04],[.11,.27,-.14,.03]].forEach(([x,y,z,r],i)=>
+    tb(ph,[[x-.03,y-.04,z-.02],[x,y+.035,z-.015],[x+.045,y+.055+i*.004,z+.05],[x+.05,y+.02,z+.12]],r,mHar));
+  // ---- pernas (quadril y=1, joelho em -.48, sola em -1) ----
   const mkLeg=side=>{
     const g=new THREE.Group(),k=new THREE.Group();k.position.y=-.48;g.add(k);
-    const th=cy(g,.14,.11,.5,mPnt,0,-.24,0);
-    [-.19,-.32].forEach((y,i)=>cy(g,.138-i*.012,.134-i*.012,.045,mStp,0,y,0,1));
-    bx(g,.07,.2,.17,mPnt,side*.13,-.28,0);bx(g,.075,.045,.18,mChr,side*.13,-.18,0);
-    bx(g,.022,.4,.02,mLine,side*.07,-.22,-.118);
-    const kn=add(k,new THREE.SphereGeometry(.108,8,8),mPnt);
-    bx(k,.17,.18,.09,mPad,0,-.02,-.095);cy(k,.118,.118,.04,mStp,0,-.08,0,1);
-    const sh=cy(k,.115,.09,.3,mPnt,0,-.16,0);
-    const bt=cy(k,.105,.11,.22,mBoot,0,-.37,0);
-    bx(k,.2,.11,.3,mBoot,0,-.455,-.045,0);bx(k,.215,.035,.32,mDrk,0,-.502,-.045,0);
-    [-.3,-.35,-.4].forEach(y=>bx(k,.11,.014,.02,mDrk,0,y,-.11));
+    const th=lt(g,[[.001,-.5],[.09,-.49],[.104,-.42],[.132,-.24],[.142,-.08],[.12,.03],[.001,.07]],mPnt);
+    const kn=el(k,.102,.11,.105,mPnt,0,0,0,0);
+    const sh=add(k,warp(lg([[.076,-.34],[.1,-.3],[.09,-.25],[.118,-.14],[.105,-.04],[.1,.01]]),(x,y,z)=>[x,y,z>0?z*(1+.18*Math.max(0,1-Math.abs(y+.13)/.12)):z]),mPnt);
+    [-.19,-.31].forEach((y,i)=>{const r=.134-i*.012,t=add(g,new THREE.TorusGeometry(r,.018,6,N),mStp,0,y,0,1);t.rotation.x=Math.PI/2});
+    el(g,.045,.11,.09,mPnt,side*.125,-.25,0);el(g,.05,.03,.095,mChr,side*.13,-.17,0);
+    tb(g,[[side*.05,-.03,-.135],[side*.085,-.2,-.125],[side*.055,-.4,-.103]],.008,mLine);
+    el(k,.085,.105,.052,mPad,0,-.015,-.092);
+    const t=add(k,new THREE.TorusGeometry(.106,.018,6,N),mStp,0,-.08,0,1);t.rotation.x=Math.PI/2;
+    const bt=lt(k,[[.001,-.5],[.1,-.48],[.094,-.4],[.102,-.3],[.112,-.27],[.085,-.25]],mBoot);
+    el(k,.105,.072,.165,mBoot,0,-.44,-.055,0);el(k,.115,.026,.18,mDrk,0,-.495,-.05,0);
+    [-.31,-.35,-.39].forEach(y=>tb(k,[[-.055,y,-.088],[0,y-.012,-.112],[.055,y,-.088]],.008,mDrk));
     return{g,k,th,kn,sh,bt};
   };
   const L=mkLeg(-1),R=mkLeg(1),sleeves=[];
-  // braços: ombro (j) + cotovelo (e)
-  const UP=new THREE.Vector3(0,1,0);
-  const seg=(par,a,b,r1,r2,mat,ex)=>{const d=b.clone().sub(a),m=cy(par,r2,r1,d.length(),mat,0,0,0,ex);m.position.copy(a).addScaledVector(d,.5);m.quaternion.setFromUnitVectors(UP,d.normalize());return m};
-  const mkArm=(S,E,H)=>{
+  // ---- braços com bíceps, antebraço e mãos com dedos ----
+  const seg=(par,a,c,prof,mat,ex)=>{const d=c.clone().sub(a),n=d.length(),m=add(par,lg(prof.map(q=>[q[0],q[1]*n])),mat,0,0,0,ex);m.position.copy(a);m.quaternion.setFromUnitVectors(UP,d.normalize());return m};
+  const hand=(par,pos,dir,k,grip)=>{
+    const h=new THREE.Group();h.position.copy(pos);h.quaternion.setFromUnitVectors(V(0,-1,0),dir.clone().normalize());par.add(h);
+    const gl=el(h,.052,.072,.066,mDrk,0,-.035,0,0),c=grip?.075:.028;
+    [-.042,-.014,.014,.042].forEach((z,i)=>{const l=i===3?.8:1;
+      tb(h,[[0,-.07,z],[k*.008,-.115*l,z],[k*c*.55,-.14*l,z]],.016,mDrk,0);
+      tb(h,[[k*c*.55,-.14*l,z],[k*c,-.152*l,z]],.0135,mSkn,0)});
+    tb(h,[[k*.025,-.01,-.05],[k*.062,-.055,-.068],[k*.068,-.1,-.055]],.019,mDrk,0);
+    return gl;
+  };
+  const mkArm=(S,E,H,k,grip)=>{
     const g=new THREE.Group(),j=new THREE.Group(),e=new THREE.Group();j.position.set(...S);g.add(j);
-    const s=new THREE.Vector3(...S),el=new THREE.Vector3(...E).sub(s),h=new THREE.Vector3(...H).sub(new THREE.Vector3(...E)),O=new THREE.Vector3();
-    e.position.copy(el);j.add(e);
-    const sl=add(j,new THREE.SphereGeometry(.13,10,8),mBlu);
-    const mid=el.clone().multiplyScalar(.58);
-    sleeves.push(seg(j,O,mid,.12,.105,mBlu,0));
-    seg(j,mid.clone().multiplyScalar(.82),mid.clone().multiplyScalar(1.12),.112,.11,mChr,1);
-    seg(j,mid,el,.096,.084,mSkn);
-    add(e,new THREE.SphereGeometry(.086,8,8),mSkn);
-    const ar=seg(e,O,h,.088,.064,mSkn);
-    seg(e,h.clone().multiplyScalar(.76),h.clone().multiplyScalar(.92),.076,.074,mDrk);
-    const gl=bx(e,.13,.14,.14,mDrk,h.x,h.y,h.z,0);
-    bx(e,.135,.05,.09,mStp,h.x,h.y+.05,h.z);
+    const s=V(...S),el2=V(...E).sub(s),h=V(...H).sub(V(...E)),O=V(0,0,0);e.position.copy(el2);j.add(e);
+    const sl=add(j,new THREE.SphereGeometry(.128,N,10),mBlu),mid=el2.clone().multiplyScalar(.6);
+    sleeves.push(seg(j,O,mid,[[.122,0],[.128,.35],[.11,.8],[.106,1]],mBlu));
+    seg(j,mid.clone().multiplyScalar(.8),mid.clone().multiplyScalar(1.1),[[.11,0],[.118,.3],[.114,1],[.09,1.05]],mChr,1);
+    seg(j,mid,el2,[[.098,0],[.092,.5],[.075,1]],mSkn);
+    add(e,new THREE.SphereGeometry(.076,N,8),mSkn);
+    const ar=seg(e,O,h,[[.074,0],[.092,.25],[.078,.55],[.052,.85],[.048,1]],mSkn);
+    seg(e,h.clone().multiplyScalar(.78),h.clone().multiplyScalar(.98),[[.064,0],[.068,.2],[.056,1]],mDrk);
+    const gl=hand(e,h,grip?h:V(0,-1,0),k,grip);
     return{g,j,e,sl,ar,gl};
   };
-  const AR=mkArm([-.08,.22,.05],[.04,-.08,.02],[0,-.1,-.33]),AL=mkArm([.02,.23,0],[-.07,-.08,.02],[-.08,-.38,-.07]);
+  const AR=mkArm([-.08,.22,.05],[.04,-.08,.02],[0,-.1,-.31],-1,1),AL=mkArm([.02,.23,0],[-.07,-.08,.02],[-.08,-.38,-.07],1,0);
+  const eyL=new THREE.Group(),eyR=new THREE.Group();ph.add(eyL,eyR);
   return{pb,ph,eyL,eyR,legL:L.g,legR:R.g,aR:AR.g,aL:AL.g,parts:{trk,sid,hod,stp,blt,hd,hr,L,R,AR,AL,extra,sleeves},mats:{mBlu,mChr,mDrk,mPnt,mSkn,mHar,mStp}};
 }
 function applySkin(i){
