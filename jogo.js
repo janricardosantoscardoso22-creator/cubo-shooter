@@ -742,3 +742,86 @@ $('act').addEventListener('pointerdown',actDo);
 addEventListener('keydown',e=>{const k=e.key.toLowerCase();K[k]=true;if(k==='r')startReload();if(k==='c'&&!e.repeat)tc();if(k==='e')actDo();if(k>='1'&&k<='5')useSlot(+k-1)});
 addEventListener('keyup',e=>K[e.key.toLowerCase()]=false);
 addEventListener('contextmenu',e=>e.preventDefault());
+
+/* ===== CONTROLE DE CONSOLE (Gamepad API) ===== */
+(()=>{
+const css=document.createElement('style');
+css.textContent=`body.pad #stick,body.pad #look,body.pad #jump,body.pad #crouch,body.pad #rel,body.pad #fire,body.pad #run:not(.on){display:none!important}
+body.pad #run,body.pad #act{pointer-events:none}
+body.pad #act::before{content:'X · ';white-space:pre}
+body.pad .gpf{outline:3px solid #ffd24a!important;outline-offset:2px;filter:brightness(1.25)}`;
+document.head.appendChild(css);
+const bc=document.body.classList;
+let on=false,prev=[],foc=null,sel=0,last=performance.now(),navT=0,navD='',firing=false,moving=false;
+const dz=v=>Math.abs(v)<.18?0:(v-Math.sign(v)*.18)/.82;
+const shown=e=>e.getClientRects().length>0&&getComputedStyle(e).visibility!=='hidden';
+const press=id=>$(id).dispatchEvent(new Event('pointerdown'));
+const release=()=>{if(firing){fire=false;firing=false}if(moving){sx=sy=0;moving=false}};
+const setFoc=e=>{if(foc&&foc!==e)foc.classList.remove('gpf');foc=e;if(e){e.classList.add('gpf');e.scrollIntoView({block:'nearest',inline:'nearest'})}};
+const items=root=>[...root.querySelectorAll('button,input,.sk,.ls')].filter(e=>!e.disabled&&shown(e));
+function move(list,d){
+  if(!list.includes(foc)){setFoc(list[0]);return}
+  if(foc.type==='range'&&(d==='l'||d==='r')){const s=(foc.max-foc.min)/20;foc.value=+foc.value+(d==='r'?s:-s);foc.dispatchEvent(new Event('input',{bubbles:true}));foc.dispatchEvent(new Event('change',{bubbles:true}));return}
+  const c=e=>{const b=e.getBoundingClientRect();return[b.left+b.width/2,b.top+b.height/2]},[x,y]=c(foc);
+  let best=null,bs=1e9;
+  for(const e of list){if(e===foc)continue;const[a,b]=c(e),dx=a-x,dy=b-y,f=d==='r'?dx:d==='l'?-dx:d==='d'?dy:-dy,s=Math.abs(d==='l'||d==='r'?dy:dx);if(f<4)continue;const sc=f+s*2.5;if(sc<bs){bs=sc;best=e}}
+  if(best)setFoc(best);
+}
+const has=i=>i<3?!!W[i].own:i===3?bnd>0:sh>0;
+function cycle(d){for(let n=1;n<=5;n++){const i=((sel+d*n)%5+5)%5;if(has(i)){sel=i;if(i<3)useSlot(i);return}}}
+function poll(now){
+  requestAnimationFrame(poll);
+  const dt=Math.min(.05,(now-last)/1000);last=now;
+  const gp=[...(navigator.getGamepads?navigator.getGamepads():[])].find(g=>g&&g.connected);
+  if(!gp){if(on){release();on=false;bc.remove('pad');setFoc(null)}prev=[];return}
+  const b=gp.buttons.map(x=>x.value>.35||x.pressed),ax=gp.axes.map(dz),hit=i=>b[i]&&!prev[i];
+  if(!on){if(!b.some(Boolean)&&!ax.some(Boolean))return;on=true;bc.add('pad');release()}
+  prev=b;
+  const lx=ax[0]||(b[15]?1:b[14]?-1:0),ly=ax[1]||(b[13]?1:b[12]?-1:0);
+  const load=$('load'),lobby=bc.contains('inlobby'),panel=['win','ov','msg'].map($).find(shown);
+  const inLoad=shown(load),game=st.run&&!lobby&&!inLoad;
+  if(game){
+    if(!moving&&(lx||ly))moving=true;
+    if(moving){sx=lx;sy=-ly;if(!lx&&!ly)moving=false}
+    if(!st.dead){yaw-=(ax[2]||0)*2.8*CFG.sen*dt;pitch=Math.max(-.7,Math.min(.3,pitch-(ax[3]||0)*1.8*CFG.sen*dt))}
+    if(hit(8)){MMX=!MMX;$('mmx').style.display=MMX?'block':'none'}
+  }else release();
+  if(game&&!panel){
+    setFoc(null);
+    if(hit(0))jr=true;
+    if(hit(2)){if(nearL||nearC)actDo();else startReload()}
+    if(hit(10))press('run');
+    if(hit(11))press('crouch');
+    if(hit(4))cycle(-1);
+    if(hit(5))cycle(1);
+    if(sel<3)sel=cur;else if(!has(sel))sel=cur;
+    if(sel>2){
+      if(hit(7)){useSlot(sel);if(!has(sel))sel=cur}
+      if(firing){fire=false;firing=false}
+    }else if(b[7]){fire=true;firing=true}else if(firing){fire=false;firing=false}
+    SL.forEach((d,i)=>d.classList.toggle('sel',i===sel));
+    return;
+  }
+  if(firing){fire=false;firing=false}
+  // menus: lobby, carregamento, vitória e derrota
+  const root=inLoad?load:panel||(lobby?document.body:null);
+  if(!root){setFoc(null);return}
+  const list=items(root);
+  if(lobby&&!inLoad&&(hit(4)||hit(5))){
+    const ids=['tbj','tbe','tbl','tba','tbk','tbc'].sort((p,q)=>$(p).compareDocumentPosition($(q))&4?-1:1);
+    const i=Math.max(0,ids.findIndex(id=>$(id).classList.contains('on'))),id=ids[(i+(hit(5)?1:-1)+ids.length)%ids.length];
+    lt(id);setFoc($(id));return;
+  }
+  if(!list.includes(foc))setFoc(list.find(e=>['lgo','lplay','go2','go3'].includes(e.id))||list[0]||null);
+  // em vitória/derrota o analógico anda; a escolha do botão fica no direcional e LB/RB
+  const nx=panel?(b[15]||hit(5)?1:b[14]||hit(4)?-1:0):lx,ny=panel?(b[13]?1:b[12]?-1:0):ly;
+  const d=Math.abs(nx)>.5?(nx>0?'r':'l'):Math.abs(ny)>.5?(ny>0?'d':'u'):'';
+  if(d&&(d!==navD||now>navT)){move(list,d);navT=now+(d!==navD?380:160)}
+  navD=d;
+  if(hit(0)&&foc&&foc.type!=='range'){aud();foc.click()}
+}
+requestAnimationFrame(poll);
+addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&on){release();on=false;bc.remove('pad');setFoc(null)}},true);
+addEventListener('keydown',e=>{if(/^Gamepad/.test(e.key))e.preventDefault()});
+if('gamepadInputEmulation'in navigator)navigator.gamepadInputEmulation='gamepad';
+})();
