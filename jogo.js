@@ -5,8 +5,15 @@ R.setPixelRatio(Math.min(devicePixelRatio,2));
 document.body.prepend(R.domElement);
 const S=new THREE.Scene();S.background=new THREE.Color(0x8fd3ff);S.fog=new THREE.Fog(0x8fd3ff,40,115);
 const C=new THREE.PerspectiveCamera(65,1,.1,180);
-function rs(){R.setSize(innerWidth,innerHeight);C.aspect=innerWidth/innerHeight;C.updateProjectionMatrix()}
-addEventListener('resize',rs);rs();
+// o CSS define o tamanho do canvas; aqui só ajustamos a resolução ao tamanho real (evita tela cortada no celular)
+let rsW=0,rsH=0;
+function rs(){const c=R.domElement,w=c.clientWidth||innerWidth,h=c.clientHeight||innerHeight;if(w===rsW&&h===rsH)return;rsW=w;rsH=h;R.setSize(w,h,false);C.aspect=w/h;C.updateProjectionMatrix()}
+function refit(){[0,120,400,1000].forEach(t=>setTimeout(()=>{scrollTo(0,0);document.body.style.transform='translateZ(0)';void document.body.offsetHeight;document.body.style.transform='';rs()},t))}
+['resize','orientationchange','pageshow'].forEach(e=>addEventListener(e,refit));
+if(window.visualViewport)visualViewport.addEventListener('resize',refit);
+document.addEventListener('visibilitychange',refit);setInterval(rs,500);
+{const c=document.createElement('style');c.textContent='html,body{position:fixed;top:0;left:0;right:0;bottom:0;width:100%;height:100%}';document.head.appendChild(c)}
+rs();refit();
 const _M=THREE.Mesh;THREE.Mesh=function(g,m){const o=new _M(g,m);if(m&&m.isMeshLambertMaterial){o.castShadow=true;o.receiveShadow=true}return o};THREE.Mesh.prototype=_M.prototype;
 function skyTex(){const c=document.createElement('canvas');c.width=4;c.height=256;const x=c.getContext('2d'),gr=x.createLinearGradient(0,0,0,256);gr.addColorStop(0,'#2d72d9');gr.addColorStop(.42,'#7cc4f7');gr.addColorStop(.5,'#8fd3ff');gr.addColorStop(1,'#8fd3ff');x.fillStyle=gr;x.fillRect(0,0,4,256);return new THREE.CanvasTexture(c)}
 const amb=new THREE.AmbientLight(0xffffff,.25),hemi=new THREE.HemisphereLight(0xbfe6ff,0x5d7f4a,.5);S.add(amb,hemi);
@@ -842,3 +849,16 @@ box.querySelector('button').onclick=()=>{aud();const p=document.documentElement.
 const t=setInterval(()=>{const g=[...(navigator.getGamepads?navigator.getGamepads():[])].find(g=>g&&g.connected);
 if(g&&g.axes.some(v=>Math.abs(v)>.5)){box.remove();clearInterval(t)}},100);
 })();
+
+/* ===== ESTABILIDADE DE VÍDEO (console) ===== */
+// libera da memória de vídeo as geometrias de objetos que já saíram do jogo (baús, itens, partidas antigas)
+let GEOS=new Set();
+setInterval(()=>{const now=new Set(),f=o=>{if(o.geometry)now.add(o.geometry)};S.traverse(f);LS.traverse(f);GEOS.forEach(g=>{if(!now.has(g))g.dispose()});GEOS=now},5000);
+const matsUpd=()=>[S,LS].forEach(sc=>sc.traverse(o=>{[].concat(o.material||[]).forEach(m=>{m.needsUpdate=true;if(m.map)m.map.needsUpdate=true})}));
+let lite=false;
+function liteMode(){if(lite)return;lite=true;R.setPixelRatio(1);rsW=0;rs();R.shadowMap.enabled=false;dl.castShadow=false;matsUpd()}
+if(/Xbox|PlayStation/i.test(navigator.userAgent))liteMode();
+addEventListener('gamepadconnected',()=>{if(!navigator.maxTouchPoints)liteMode()});
+// se o navegador perder o vídeo (clarão branco), reconstrói tudo sem sombras em vez de ficar preto
+R.domElement.addEventListener('webglcontextlost',e=>e.preventDefault());
+R.domElement.addEventListener('webglcontextrestored',()=>setTimeout(()=>{if(dl.shadow.map){dl.shadow.map.dispose();dl.shadow.map=null}lite=false;liteMode();toast('Vídeo recuperado')},0));
