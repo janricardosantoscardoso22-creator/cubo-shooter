@@ -346,11 +346,11 @@ const LS=new THREE.Scene();LS.add(new THREE.AmbientLight(0xffffff,.85));const ld
 function clr(){BOTS.forEach(b=>{S.remove(b.m);if(b.bm)S.remove(b.bm)});BOTS.length=0;B.forEach(b=>S.remove(b.m));B.length=0;CH.forEach(c=>{S.remove(c.m);if(c.it)S.remove(c.it)});CH.length=0;LT.forEach(l=>S.remove(l.m));LT.length=0;PT.forEach(p=>S.remove(p.m));PT.length=0;
 pos.set(0,0,0);yaw=0;pitch=.1;vy=0;ch=0;crouch=false;relT=0;shT=0;mfT=0;$('crouch').classList.remove('on');run=false;stm=100;SPR=false;$('run').classList.remove('on');P.visible=true;P.scale.set(1,1,1);P.rotation.set(0,0,0);beam.visible=false;bub.visible=false;selW(0);lobReset();W.forEach(w=>{w.g.rotation.set(0,0,0);w.g.position.set(.5,1.3,-.35)});mf.visible=false}
 function toLobby(){clr();rmClr();MMX=false;$('mmx').style.display='none';$('linfo').style.display='none';AIML=null;S.remove(P);LS.add(P);P.rotation.set(0,Math.PI-.5,0);C.fov=65;C.updateProjectionMatrix();st={hp:100,score:0,wave:1,kills:0,run:false};LB=true;document.body.classList.add('inlobby');['win','ov','act'].forEach(i=>$(i).style.display='none');$('lobby').style.display='block';$('tbj').onclick();selMode(MODE)}
-function selMode(m){if(mmT)return;MODE=m;$('msolo').classList.toggle('on',m==='solo');$('mduo').classList.toggle('on',m==='duo');$('lst').textContent=m==='duo'?'Dupla: você e um bot, 20 jogadores':'Solo: 10 jogadores'}
+function selMode(m){if(mmT)return;MODE=m;$('msolo').classList.toggle('on',m==='solo');$('mduo').classList.toggle('on',m==='duo');$('lst').textContent=m==='duo'?'Dupla: você e um bot, 20 jogadores':'Solo: 25 jogadores'}
 function startMatch(){LS.remove(P);S.add(P);lobReset();LB=false;document.body.classList.remove('inlobby');$('lobby').style.display='none';$('lplay').textContent='JOGAR';$('lplay').classList.remove('cx');reset()}
 $('msolo').onclick=()=>selMode('solo');$('mduo').onclick=()=>selMode('duo');
 $('lplay').onclick=()=>{aud();if(mmT){clearInterval(mmT);mmT=null;$('lplay').textContent='JOGAR';$('lplay').classList.remove('cx');selMode(MODE);return}
-const tot=MODE==='duo'?20:10,wait=4000+Math.random()*6000,t0=performance.now();$('lplay').textContent='CANCELAR';$('lplay').classList.add('cx');
+const tot=MODE==='duo'?20:25,wait=4000+Math.random()*6000,t0=performance.now();$('lplay').textContent='CANCELAR';$('lplay').classList.add('cx');
 mmT=setInterval(()=>{const k=Math.min(1,(performance.now()-t0)/wait);$('lst').textContent='Procurando partida… '+Math.max(1,Math.floor(k*tot))+'/'+tot;if(k>=1){clearInterval(mmT);mmT=null;startMatch()}},200)};
 $('lgo').onclick=()=>{aud();$('load').style.display='none';toLobby()};
 const CFG=Object.assign({vol:1,sen:1,hs:1,ho:1,mm:1,cr:1,sh:1},(()=>{try{return JSON.parse(localStorage.getItem('cubo_cfg'))||{}}catch(e){return{}}})());
@@ -511,7 +511,7 @@ const HL=[];(function(){const c=document.createElement('canvas');c.width=c.heigh
 LP.forEach(p=>{const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false,fog:false})),big=p[1]>10;s.position.set(p[0],p[1],p[2]);s.scale.set(big?12:6,big?12:6,1);s.visible=false;S.add(s);HL.push(s)})})();
 function rmClr(){if(rmT){clearInterval(rmT);rmT=null}['go2','go3'].forEach(i=>{$(i).textContent='JOGAR NOVAMENTE';$(i).classList.remove('cx')});$('ws').textContent='';$('os2').textContent=''}
 function again(bid,sid){const b=$(bid),s=$(sid);if(rmT){rmClr();return}
-const tot=MODE==='duo'?20:10,wait=4000+Math.random()*6000,t0=performance.now();b.textContent='CANCELAR';b.classList.add('cx');
+const tot=MODE==='duo'?20:25,wait=4000+Math.random()*6000,t0=performance.now();b.textContent='CANCELAR';b.classList.add('cx');
 rmT=setInterval(()=>{const k=Math.min(1,(performance.now()-t0)/wait);s.textContent='Procurando partida… '+Math.max(1,Math.floor(k*tot))+'/'+tot;if(k>=1){reset()}},200)}
 function kmsg(){const e=$('kmsg');e.style.opacity=1;clearTimeout(kmsg.t);kmsg.t=setTimeout(()=>{e.style.opacity=0},1300)}
 function dropLoot(x,z,k,r){r=r===undefined?rollR(k):r;const m=lootM(k,r);m.position.set(x,.6,z);S.add(m);LT.push({m,k,r,x,z,t:0})}
@@ -592,7 +592,7 @@ const pmB=new THREE.MeshBasicMaterial({color:0x9be8ff});let dT=0;
 function specBot(){if(!st.spec||st.spec.dead)st.spec=BOTS.find(b=>!b.dead&&!b.tm)||BOTS.find(b=>!b.dead)||null;return st.spec}
 function die(){st.dead=1;dT=0;sfx('tele',1);SV.deaths++;svSave();const al=BOTS.find(b=>!b.dead&&!b.tm);st.spec=al||st.by||null;$('ov').style.display='flex';
 if(al){$('ob').textContent='VOCÊ FOI ELIMINADO';$('ot').textContent='Abates '+st.kills;$('os').textContent='Assistindo sua dupla';toast('Você foi eliminado. Sua dupla continua!')}else chkTeam()}
-function chkTeam(){if(!st.dead||st.win||st.out)return;if(BOTS.some(x=>!x.dead&&!x.tm))return;st.out=1;st.spec=st.by&&!st.by.dead?st.by:null;st.place=new Set(BOTS.filter(x=>!x.dead).map(x=>x.tm)).size+1;$('ob').textContent=MODE==='duo'?'DUPLA ELIMINADA':'ELIMINADO';$('ot').textContent='Colocação #'+st.place+' de 10 | Abates '+st.kills;$('os').textContent='Assistindo quem te eliminou';$('ov').style.display='flex'}
+function chkTeam(){if(!st.dead||st.win||st.out)return;if(BOTS.some(x=>!x.dead&&!x.tm))return;st.out=1;st.spec=st.by&&!st.by.dead?st.by:null;st.place=new Set(BOTS.filter(x=>!x.dead).map(x=>x.tm)).size+1;$('ob').textContent=MODE==='duo'?'DUPLA ELIMINADA':'ELIMINADO';$('ot').textContent='Colocação #'+st.place+' de '+(MODE==='duo'?10:25)+' | Abates '+st.kills;$('os').textContent='Assistindo quem te eliminou';$('ov').style.display='flex'}
 function deathAnim(dt){if(st.frz>0)st.frz-=dt;mfl.intensity*=Math.max(0,1-dt*25);
 if(!st.dead){beam.visible=false;return}
 dT+=dt;const k=Math.min(1,dT/1.2);
@@ -601,8 +601,8 @@ beam.visible=dT<1.6;beam.position.set(pos.x,7,pos.z);const s=dT<1.2?1:Math.max(0
 const sb=specBot();if(sb){let d=sb.m.rotation.y-yaw;d=Math.atan2(Math.sin(d),Math.cos(d));yaw+=d*Math.min(1,dt*3);pitch+=(.2-pitch)*Math.min(1,dt*3)}}
 const bm2=new THREE.MeshBasicMaterial({color:0xff6a3d});
 function mkBots(){const cols=[0xe53935,0xfb8c00,0xfdd835,0x8e24aa,0x00acc1,0xec407a,0x6d4c41,0x43a047,0x9e9e9e];
-const duo=MODE==='duo',N=duo?19:9;for(let i=0;i<N;i++){const al=duo&&i===0,tmx=al?0:(duo?((i-1)>>1)+1:i+1),a=al?0:i/N*6.283+.3,m=new THREE.Group();
-const BG=botGeos(al?0x8ec5ff:cols[tmx-1]);const b=new THREE.Mesh(BG.body,BOTMAT);const h=new THREE.Group();
+const duo=MODE==='duo',N=duo?19:24;for(let i=0;i<N;i++){const al=duo&&i===0,tmx=al?0:(duo?((i-1)>>1)+1:i+1),a=al?0:i/N*6.283+.3,m=new THREE.Group();
+const BG=botGeos(al?0x8ec5ff:cols[(tmx-1)%cols.length]);const b=new THREE.Mesh(BG.body,BOTMAT);const h=new THREE.Group();
 const l1=new THREE.Mesh(BG.legL,BOTMAT);l1.position.set(-.17,1,0);const l2=new THREE.Mesh(BG.legR,BOTMAT);l2.position.set(.17,1,0);
 const gs=[[.12,.14,.9,MC],[.1,.12,.4,MS],[.12,.12,1.1,MD]].map((g,k)=>{const x=new THREE.Mesh(new THREE.BoxGeometry(g[0],g[1],g[2]),g[3]);x.position.set(.45,1.3,-.55);x.visible=k===0;m.add(x);return x});
 const k1=new THREE.Mesh(BG.shinL,BOTMAT),k2=new THREE.Mesh(BG.shinR,BOTMAT);k1.position.y=k2.position.y=-.48;l1.add(k1);l2.add(k2);
