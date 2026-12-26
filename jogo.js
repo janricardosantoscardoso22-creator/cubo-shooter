@@ -919,13 +919,14 @@ C.lookAt(T.x+r.x*.8+f.x*cp*30,T.y+1.7-.5*ch+sp*30,T.z+r.z*.8+f.z*cp*30)}
 
 let last=performance.now();
 let prox=0;
+var sombraPar=false;
 function loop(n){requestAnimationFrame(loop);
 const passo=1000/(CFG.fps===30?30:60);if(n<prox-3)return;prox+=passo;if(prox<n)prox=n+passo;
 const t0=performance.now(),intervalo=n-last;
 const dt=Math.min(.05,(n-last)/1000);last=n;
 if(st.run){giro(dt);upd(dt)}else pyaw=ppit=0;
 hit=Math.max(0,hit-dt*2);$('hurt').style.opacity=hit;
-if(LB){const kk=Math.min(1,dt*6);CAMX+=(CTX-CAMX)*kk;CAMY+=(CTY-CAMY)*kk;CAMD+=(CTD-CAMD)*kk;C.position.set(CAMX,CAMY,CAMD);C.lookAt(CAMX,CAMY,0);lobAnim(n)}else{cam();const tf=document.body.classList.contains('mirando')?26:SPR?72:65;if(Math.abs(C.fov-tf)>.05){C.fov+=(tf-C.fov)*Math.min(1,dt*6);C.updateProjectionMatrix()}sky.position.copy(C.position);cloudG.rotation.y+=dt*.004;shadowUpd();lampUpd();aimInfo();houseFade()}const t1=performance.now();R.info.autoReset=false;R.info.reset();R.render(LB?LS:S,C);const t2=performance.now();mmDraw();medir(intervalo,t1-t0,t2-t1,performance.now()-t2);if(MMX)mmFull()}
+if(LB){const kk=Math.min(1,dt*6);CAMX+=(CTX-CAMX)*kk;CAMY+=(CTY-CAMY)*kk;CAMD+=(CTD-CAMD)*kk;C.position.set(CAMX,CAMY,CAMD);C.lookAt(CAMX,CAMY,0);lobAnim(n)}else{cam();const tf=document.body.classList.contains('mirando')?26:SPR?72:65;if(Math.abs(C.fov-tf)>.05){C.fov+=(tf-C.fov)*Math.min(1,dt*6);C.updateProjectionMatrix()}sky.position.copy(C.position);cloudG.rotation.y+=dt*.004;shadowUpd();lampUpd();aimInfo();houseFade()}const t1=performance.now();R.shadowMap.autoUpdate=false;sombraPar=!sombraPar;R.shadowMap.needsUpdate=LB||CFG.fps===30||sombraPar;R.info.autoReset=false;R.info.reset();R.render(LB?LS:S,C);const t2=performance.now();mmDraw();medir(intervalo,t1-t0,t2-t1,performance.now()-t2);if(MMX)mmFull()}
 requestAnimationFrame(loop);
 
 // controles de toque
@@ -1484,7 +1485,7 @@ aplicaWrap(SV.wrap);
 
 /* ===== VEGETAÇÃO EM SETORES: a câmera e a sombra pulam o que está fora de vista ===== */
 {const CEL=70,m4=new THREE.Matrix4(),v=new THREE.Vector3();
-S.children.filter(o=>o.isInstancedMesh&&o.material.isMeshLambertMaterial).forEach(im=>{
+S.children.filter(o=>o.isInstancedMesh&&(o.material.isMeshLambertMaterial||(o.material.isMeshBasicMaterial&&o.geometry.type==='BoxGeometry'))).forEach(im=>{
 const geo=im.geometry;if(!geo.boundingSphere)geo.computeBoundingSphere();
 const setores=new Map();for(let i=0;i<im.count;i++){im.getMatrixAt(i,m4);v.setFromMatrixPosition(m4);const c=Math.floor(v.x/CEL)+','+Math.floor(v.z/CEL);(setores.get(c)||setores.set(c,[]).get(c)).push(i)}
 setores.forEach(ids=>{const g=new THREE.BufferGeometry();g.setIndex(geo.index);for(const n in geo.attributes)g.setAttribute(n,geo.attributes[n]);
@@ -1497,9 +1498,9 @@ S.remove(im)})}
 /* ===== MEDIDOR DE DESEMPENHO ===== */
 var MED={n:0,t:0,pior:0,log:0,des:0,mapa:0};
 function medir(intervalo,log,des,mapa){const el=$('med');if(!el||!CFG.med||intervalo>1000)return;
-MED.n++;MED.t+=intervalo;MED.pior=Math.max(MED.pior,intervalo);MED.log+=log;MED.des+=des;MED.mapa+=mapa;
-if(MED.t<500)return;const m=v=>(v/MED.n).toFixed(1),r=R.info.render,c=R.domElement;
-el.textContent=`FPS ${Math.round(MED.n*1000/MED.t)} · pior quadro ${Math.round(MED.pior)} ms\nLógica ${m(MED.log)} ms · Desenho ${m(MED.des)} ms · Mapa ${m(MED.mapa)} ms\nOrdens ${r.calls} · Triângulos ${Math.round(r.triangles/1000)} mil\nTela ${c.width}×${c.height} · ${st.run&&!document.body.classList.contains('inlobby')?'partida':'lobby'}`;
+MED.n++;MED.t+=intervalo;MED.pior=Math.max(MED.pior,intervalo);MED.log+=log;MED.des+=des;MED.mapa+=mapa;MED.ord=(MED.ord||0)+R.info.render.calls;MED.tri=(MED.tri||0)+R.info.render.triangles;
+if(MED.t<500)return;const m=v=>(v/MED.n).toFixed(1),c=R.domElement;
+el.textContent=`FPS ${Math.round(MED.n*1000/MED.t)} · pior quadro ${Math.round(MED.pior)} ms\nLógica ${m(MED.log)} ms · Desenho ${m(MED.des)} ms · Mapa ${m(MED.mapa)} ms\nOrdens ${Math.round(MED.ord/MED.n)} · Triângulos ${Math.round(MED.tri/MED.n/1000)} mil\nTela ${c.width}×${c.height} · ${st.run&&!document.body.classList.contains('inlobby')?'partida':'lobby'}`;
 MED={n:0,t:0,pior:0,log:0,des:0,mapa:0}}
 function medBtn(){const b=$('bmed');if(b){b.textContent=CFG.med?'MEDIDOR: LIGADO':'MEDIDOR: DESLIGADO';b.classList.toggle('on',!!CFG.med)}if($('med'))$('med').style.display=CFG.med?'block':'none'}
 if($('bmed'))$('bmed').onclick=()=>{CFG.med=CFG.med?0:1;svCfg();medBtn()};medBtn();
