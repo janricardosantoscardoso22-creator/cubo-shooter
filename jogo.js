@@ -1362,14 +1362,25 @@ applySkin(SV.skin);gorroVis(SV.hat);misDraw();cosDraw();
 
 /* ===== CÓDIGO DO PROGRESSO ===== */
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
-if($('cbk')){let certeza=false;
-$('cbk').onclick=()=>{$('bkt').value=btoa(encodeURIComponent(JSON.stringify(SV)));certeza=false;$('bkr').textContent='RESTAURAR';$('bkp').style.display='flex'};
+// lê o código mesmo com espaços, quebras de linha, texto em volta ou dois códigos colados juntos
+function lerCodigo(txt){const limpo=String(txt).replace(/[^A-Za-z0-9+\/=]/g,'');
+// todo código começa igual; tenta cada início, do último para o primeiro
+const partes=[];for(let i=limpo.indexOf('JTdCJTIy');i>=0;i=limpo.indexOf('JTdCJTIy',i+1))partes.unshift(limpo.slice(i));
+for(const c of[...partes,limpo])try{const d=JSON.parse(decodeURIComponent(atob(c)));if(d&&typeof d.coins==='number')return d}catch(e){}
+return null}
+const gerarCodigo=()=>btoa(encodeURIComponent(JSON.stringify(SV)));
+if($('cbk')){let certeza=null;const t=$('bkt');
+t.placeholder='Para restaurar, toque em COLAR';t.onfocus=()=>setTimeout(()=>t.select(),0);
+$('cbk').onclick=()=>{t.value='';certeza=null;$('bkr').textContent='RESTAURAR';$('bkp').style.display='flex'};
 $('bkf').onclick=()=>$('bkp').style.display='none';
-$('bkc').onclick=()=>{const t=$('bkt');t.select();try{navigator.clipboard?navigator.clipboard.writeText(t.value).catch(()=>document.execCommand('copy')):document.execCommand('copy')}catch(e){}avisa('Código copiado! Guarde em um lugar seguro')};
-$('bkr').onclick=()=>{let d=null;try{d=JSON.parse(decodeURIComponent(atob($('bkt').value.trim())))}catch(e){}
-if(!d||typeof d.coins!=='number'){avisa('Código inválido');return}
-if(!certeza){certeza=true;$('bkr').textContent='TOQUE DE NOVO PARA CONFIRMAR';return}
-Object.assign(SV,d);svSave();location.reload()}}
+$('bkc').onclick=()=>{const c=gerarCodigo();t.value=c;const manual=()=>{t.focus();t.select();avisa(document.execCommand('copy')?'Código copiado!':'Segure o campo e toque em Copiar')};
+navigator.clipboard?navigator.clipboard.writeText(c).then(()=>avisa('Código copiado! Guarde em um lugar seguro'),manual):manual()};
+$('bkr').onclick=()=>{const d=lerCodigo(t.value);
+if(!d){avisa(t.value.trim()?'Código incompleto ou inválido':'Cole o código primeiro');return}
+if(certeza!==t.value){certeza=t.value;const itens=Object.keys(d.own||{}).length;$('bkr').textContent='CONFIRMAR';avisa(`Achei: ${d.coins} RC e ${itens} ${itens===1?'item':'itens'}. Toque em CONFIRMAR`);return}
+Object.assign(SV,d);svSave();
+if(!lerCodigo(gerarCodigo())||localStorage.getItem('cubo_sv')!==JSON.stringify(SV)){avisa('O navegador não deixou salvar (modo privado?)');return}
+try{sessionStorage.setItem('cubo_ok','1')}catch(e){}location.reload()}}
 
 /* ===== ARMAS DESENHADAS, NOVOS ITENS E MIRA ===== */
 var ICW=[];
@@ -1504,3 +1515,7 @@ el.textContent=`FPS ${Math.round(MED.n*1000/MED.t)} · pior quadro ${Math.round(
 MED={n:0,t:0,pior:0,log:0,des:0,mapa:0}}
 function medBtn(){const b=$('bmed');if(b){b.textContent=CFG.med?'MEDIDOR: LIGADO':'MEDIDOR: DESLIGADO';b.classList.toggle('on',!!CFG.med)}if($('med'))$('med').style.display=CFG.med?'block':'none'}
 if($('bmed'))$('bmed').onclick=()=>{CFG.med=CFG.med?0:1;svCfg();medBtn()};medBtn();
+
+/* ===== ITENS LIBERADOS (todos os disponíveis hoje, uma única vez) ===== */
+if(!SV.brinde1){SV.own=SV.own||{};for(let k=1;k<SKM.length;k++)SV.own[k]=1;SV.brinde1=1;svSave();cosDraw();shopBtns()}
+try{if(sessionStorage.getItem('cubo_ok')){sessionStorage.removeItem('cubo_ok');setTimeout(()=>avisa(`Progresso restaurado: ${SV.coins} RC`),800)}}catch(e){}
