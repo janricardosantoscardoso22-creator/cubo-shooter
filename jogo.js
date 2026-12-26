@@ -1516,6 +1516,4 @@ MED={n:0,t:0,pior:0,log:0,des:0,mapa:0}}
 function medBtn(){const b=$('bmed');if(b){b.textContent=CFG.med?'MEDIDOR: LIGADO':'MEDIDOR: DESLIGADO';b.classList.toggle('on',!!CFG.med)}if($('med'))$('med').style.display=CFG.med?'block':'none'}
 if($('bmed'))$('bmed').onclick=()=>{CFG.med=CFG.med?0:1;svCfg();medBtn()};medBtn();
 
-/* ===== ITENS LIBERADOS (todos os disponíveis hoje, uma única vez) ===== */
-if(!SV.brinde1){SV.own=SV.own||{};for(let k=1;k<SKM.length;k++)SV.own[k]=1;SV.brinde1=1;svSave();cosDraw();shopBtns()}
 try{if(sessionStorage.getItem('cubo_ok')){sessionStorage.removeItem('cubo_ok');setTimeout(()=>avisa(`Progresso restaurado: ${SV.coins} RC`),800)}}catch(e){}
