@@ -236,9 +236,21 @@ function buildHuman(cMain){
   const line=a=>{const f=-Math.cos(a);return f>.75?.285:f>.45?.285-(.75-f)*.3:f>-.1?.13+f*.2:f>-.6?.11:.08};
   const HR=[[.06,.15,.15,.14,0],...HD.slice(4,7),[.3,.152,.148,.164,.01],[.355,.125,.122,.132,.012],[.4,.075,.08,.08,.0],[.418,.001,.001,.001,0]];
   const hr=grid(ph,mHar,ys(0,1,low?6:16).map(t=>ys(0,TAU,low?12:48).map(a=>pt(HR,a,line(a)+(.418-line(a))*t,.008,.9))));
-  const lock=(x,y,z,dx,dy,dz,r)=>tube(ph,mHar,[[x,y,z,r*.7,r*.6],[x+dx*.3,y+dy*.75,z+dz*.2,r,r*.85],[x+dx*.7,y+dy,z+dz*.62,r*.8,r*.65],[x+dx,y+dy*.55,z+dz,.004,.004]],1,low?5:8);
+  const locks=[],lock=(x,y,z,dx,dy,dz,r)=>locks.push(tube(ph,mHar,[[x,y,z,r*.7,r*.6],[x+dx*.3,y+dy*.75,z+dz*.2,r,r*.85],[x+dx*.7,y+dy,z+dz*.62,r*.8,r*.65],[x+dx,y+dy*.55,z+dz,.004,.004]],1,low?5:8));
   (low?[[-.06,.04],[0,.05],[.06,.042]]:[[-.095,.034],[-.062,.04],[-.028,.046],[.008,.05],[.045,.048],[.08,.042],[.105,.03]]).forEach(([x,r],i)=>lock(x-.02,.284+(i%2)*.006,-.135+Math.abs(x)*.25,.085,.068+r*.55,.14,r*.92));
   if(!low)[[-.07,.355,-.03],[0,.375,-.02],[.065,.36,-.035],[-.035,.36,.05],[.04,.365,.045]].forEach(([x,y,z])=>lock(x-.02,y,z,.07,.04,.1,.03));
+  let brd=null;const spc=[];
+  if(!low){
+    brd=grid(ph,M(0xa8a29a),ys(0,1,10).map(t=>ys(PI-1.5,PI+1.5,36).map(a=>{const top=.083+Math.max(0,Math.abs(a-PI)-.65)*.075,y=-.04+(top+.04)*t,p=pt(HD,a,y,.008,.9);p[2]-=bump(p[0],y);return p})),0,
+      (i,j)=>{const a=PI-1.5+3*j/36,y=-.04+.123*i/10;return!(Math.abs(a-PI)<.3&&y>.03&&y<.066)});
+    const mG=M(0x8d8d92),wire=pts=>spc.push(tube(ph,mG,pts.map(p=>[p[0],p[1],p[2],.0045,.0045]),0,6,1));
+    const z=front(.062,.163,.022)[2];
+    [-1,1].forEach(k=>{const c=(u,v)=>[k*.062+u*.042,.163+v*.027,z];
+      [[c(-1,1),c(1,1)],[c(1,1),c(1,-1)],[c(1,-1),c(-1,-1)],[c(-1,-1),c(-1,1)]].forEach(wire);
+      wire([[k*.104,.175,z],[k*.158,.178,-.07],[k*.166,.165,.02]])});
+    wire([[-.02,.172,z],[0,.18,z-.008],[.02,.172,z]]);
+    brd.visible=false;spc.forEach(o=>o.visible=false);
+  }
   // ---- pernas: calça cargo folgada e coturno (quadril em 0, joelho em -.48) ----
   const mkLeg=s=>{
     const g=new THREE.Group(),k=new THREE.Group();k.position.y=-.48;g.add(k);
@@ -288,22 +300,53 @@ function buildHuman(cMain){
   // esferas nas articulações: não abrem quando a perna dobra
   [L,R].forEach((q,i)=>{const s=i?1:-1;ball(q.g,mPnt,.122,-s*.008,-.01,.008);ball(q.k,mPnt,.104,s*.021,0,.001)});
   const eyL=new THREE.Group(),eyR=new THREE.Group();ph.add(eyL,eyR);
-  return{pb,ph,eyL,eyR,legL:L.g,legR:R.g,aR:AR.g,aL:AL.g,parts:{arms:[AR,AL],trk,sid,hod,stp,blt,hd,hr,L,R,AR,AL,extra,sleeves},mats:{mBlu,mChr,mDrk,mPnt,mSkn,mHar,mStp}};
+  return{pb,ph,eyL,eyR,legL:L.g,legR:R.g,aR:AR.g,aL:AL.g,parts:{arms:[AR,AL],trk,sid,hod,stp,blt,hd,hr,L,R,AR,AL,extra,sleeves,locks,brd,spc},mats:{mBlu,mChr,mDrk,mPnt,mSkn,mHar,mStp}};
+}
+const LOOK=[null,
+  {sk:0xf2b28c,sh:0xd99a73,hair:0x6b5a4a,jeans:0x1f3558,shoe:0x15151a,shirt:'#e41b1b',sleeve:0xe41b1b,bald:1,beard:1,tattoo:1},
+  {sk:0xf5b58f,sh:0xdd9c78,hair:0x9a9a9a,jeans:0x1f3558,shoe:0x1a1b3a,shirt:'#1a1a1d',sleeve:0x1a1a1d,stripes:1,specs:1}];
+function shirtTex(L){
+  const c=document.createElement('canvas');c.width=512;c.height=256;const x=c.getContext('2d');
+  const R=(a,b,w,h,col)=>{x.fillStyle=col;x.fillRect(a,b,w,h)},P=(pts,col)=>{x.fillStyle=col;x.beginPath();pts.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.fill()};
+  R(0,0,512,256,L.shirt);
+  if(L.stripes)for(let i=0;i<512;i+=64){R(i,0,24,256,'#4fa3dc');R(i+24,0,6,256,'#fff');R(i+58,0,6,256,'#fff')}
+  P([[216,0],[296,0],[256,70]],'#fff');P([[228,0],[284,0],[256,50]],'#'+L.sk.toString(16));
+  x.fillStyle='#fff';x.beginPath();x.arc(302,80,17,0,7);x.fill();x.fillStyle=L.stripes?'#1a1a1d':'#e41b1b';x.beginPath();x.arc(302,80,11,0,7);x.fill();
+  // número nas costas (a emenda da textura fica no meio das costas)
+  x.font='900 86px system-ui,sans-serif';x.textAlign='center';x.textBaseline='middle';
+  [0,512].forEach(cx=>{if(L.stripes)R(cx-58,50,116,104,'#1a1a1d');x.fillStyle='#fff';x.fillText('10',cx,104)});
+  const t=new THREE.CanvasTexture(c);t.anisotropy=4;return new THREE.MeshLambertMaterial({map:t});
+}
+function tattooMat(L){
+  const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');
+  x.fillStyle='#'+L.sk.toString(16);x.fillRect(0,0,64,64);x.fillStyle='rgba(55,60,70,.7)';
+  for(let i=0;i<70;i++)x.fillRect((i*23)%61,10+(i*37)%44,3+i%4,3+i%3);
+  return new THREE.MeshLambertMaterial({map:new THREE.CanvasTexture(c)});
 }
 function applySkin(i){
-  const p=HM.parts,m=HM.mats;
-  p.extra.forEach(o=>o.visible=!i);p.hod.visible=p.stp.visible=!i;eyL.visible=eyR.visible=!i;
-  if(!i){
-    p.trk.material=m.mBlu;p.sid.material=m.mChr;p.hd.material=m.mSkn;p.hr.visible=true;p.hr.material=m.mHar;
-    p.L.th.material=p.R.th.material=p.L.kn.material=p.R.kn.material=p.L.sh.material=p.R.sh.material=m.mPnt;
-    [p.AR.sl,p.AL.sl,...p.sleeves].forEach(o=>o.material=m.mBlu);return;
-  }
-  const S=SKA(i),mm=cv=>cv.map(c=>{const t=new THREE.CanvasTexture(c);t.magFilter=t.minFilter=THREE.NearestFilter;return new THREE.MeshLambertMaterial({map:t})});
-  if(!S.mat)S.mat={h:mm(S.ph),b:mm(S.pb),l:mm(S.lg),a:mm(S.ar),c:mm(S.al)};
-  p.trk.material=S.mat.b[5];p.sid.material=S.mat.b[0];
-  p.hd.material=S.mat.h[5];p.hr.visible=i===2;if(i===2)p.hr.material=new THREE.MeshLambertMaterial({color:0x9a9a9a});
-  p.L.th.material=p.R.th.material=p.L.kn.material=p.R.kn.material=p.L.sh.material=p.R.sh.material=S.mat.l[0];
-  [p.AR.sl,p.AL.sl,...p.sleeves].forEach(o=>o.material=S.mat.a[4]);
+  const p=HM.parts,m=HM.mats,roots=[HM.pb,HM.ph,HM.legL,HM.legR,HM.aR,HM.aL];
+  // volta tudo ao personagem padrão antes de aplicar a skin
+  roots.forEach(g=>g.traverse(o=>{if(!o.isMesh)return;const u=o.userData;if(!u.m0){u.m0=o.material;u.v0=o.visible}o.material=u.m0;o.visible=u.v0}));
+  if(!i)return;
+  const L=LOOK[i],M=c=>new THREE.MeshLambertMaterial({color:c});
+  if(!L.mat)L.mat={sk:M(L.sk),sh:M(L.sh),hair:M(L.hair),jeans:M(L.jeans),shoe:M(L.shoe),sleeve:M(L.sleeve),shirt:shirtTex(L),tat:L.tattoo?tattooMat(L):null};
+  const T=L.mat,hex=o=>o.userData.m0.color.getHex();
+  roots.forEach(g=>g.traverse(o=>{if(!o.isMesh)return;const h=hex(o);
+    if(h===0xe7a87f)o.material=T.sk;else if(h===0xcf8c68)o.material=T.sh;else if(h===0x4c3224)o.material=T.hair;
+    else if(h===0x3a404a)o.material=T.jeans;else if(h===0x45403b)o.material=T.shoe}));
+  // tira o equipamento tático (alças, capuz, joelheiras, bolsos), mantendo o corpo
+  [HM.pb,HM.legL,HM.legR].forEach(g=>g.traverse(o=>{if(!o.isMesh||o===p.trk||o===p.sid||o===p.blt)return;
+    const h=hex(o),gear=[0x2e2d2b,0x3c424c,0x5c5f64,0x7c8086,0x2f6fbe];if(g===HM.pb)gear.push(0x222428);
+    if(gear.includes(h))o.visible=false}));
+  p.hod.visible=false;p.trk.material=p.sid.material=T.shirt;
+  // braços: manga curta, sem braçadeira e sem luvas
+  p.sleeves.forEach(o=>o.material=T.sleeve);
+  [p.AR,p.AL].forEach(A=>{
+    A.j.children.forEach(o=>{if(o.isMesh&&hex(o)===0x3c424c)o.visible=false});
+    A.e.traverse(o=>{if(!o.isMesh)return;const h=hex(o);if(h===0x222428||h===0x2e2d2b)o.material=T.sk})});
+  if(T.tat)p.AL.ar.material=T.tat;
+  if(L.bald){p.hr.visible=false;p.locks.forEach(o=>o.visible=false)}
+  p.brd.visible=!!L.beard;p.spc.forEach(o=>o.visible=!!L.specs);
 }
 
 const HM=buildHuman(),pb=HM.pb;pb.position.y=1.1;
