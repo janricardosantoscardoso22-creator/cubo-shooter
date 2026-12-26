@@ -485,7 +485,7 @@ $('lplay').onclick=()=>{aud();if(mmT){clearInterval(mmT);mmT=null;$('lplay').tex
 const tot=MODE==='duo'?20:25,wait=4000+Math.random()*6000,t0=performance.now();$('lplay').textContent='CANCELAR';$('lplay').classList.add('cx');
 mmT=setInterval(()=>{const k=Math.min(1,(performance.now()-t0)/wait);$('lst').textContent='Procurando partida… '+Math.max(1,Math.floor(k*tot))+'/'+tot;if(k>=1){clearInterval(mmT);mmT=null;startMatch()}},200)};
 $('lgo').onclick=()=>{aud();$('load').style.display='none';toLobby()};
-const CFG=Object.assign({vol:1,sen:1,hs:1,ho:1,mm:1,cr:1,sh:1},(()=>{try{return JSON.parse(localStorage.getItem('cubo_cfg'))||{}}catch(e){return{}}})());
+const CFG=Object.assign({vol:1,sen:1,hs:1,ho:1,mm:1,cr:1,sh:1,fps:60},(()=>{try{return JSON.parse(localStorage.getItem('cubo_cfg'))||{}}catch(e){return{}}})());
 function svCfg(){try{localStorage.setItem('cubo_cfg',JSON.stringify(CFG))}catch(e){}}
 function applyCfg(){const r=document.documentElement.style;r.setProperty('--hs',CFG.hs);r.setProperty('--ho',CFG.ho);document.body.classList.toggle('nomm',!CFG.mm);document.body.classList.toggle('nocr',!CFG.cr);dl.castShadow=!!CFG.sh;if(OUT)OUT.gain.value=.55*CFG.vol}
 function bindS(id,key){const e=$(id),v=$(id+'v');e.value=Math.round(CFG[key]*100);v.textContent=e.value+'%';e.addEventListener('input',()=>{CFG[key]=e.value/100;v.textContent=e.value+'%';applyCfg();svCfg()})}
@@ -493,6 +493,9 @@ function bindS(id,key){const e=$(id),v=$(id+'v');e.value=Math.round(CFG[key]*100
 $('cvol').addEventListener('change',()=>{aud();sfx('pistol',1)});
 function bindT(id,key,txt){const e=$(id),f=()=>{e.textContent=txt+': '+(CFG[key]?'LIGADO':'DESLIGADO');e.classList.toggle('on',!!CFG[key])};f();e.onclick=()=>{CFG[key]=CFG[key]?0:1;f();applyCfg();svCfg()}}
 bindT('cmm','mm','Minimapa');bindT('ccr','cr','Mira');bindT('csh','sh','Sombras');
+// limite de quadros: só muda a frequência do desenho, nunca os gráficos
+function fpsBtns(){[30,60].forEach(v=>{const b=$('f'+v);if(b)b.classList.toggle('on',CFG.fps===v)})}
+[30,60].forEach(v=>{if($('f'+v))$('f'+v).onclick=()=>{CFG.fps=v;fpsBtns();svCfg()}});fpsBtns();
 const PN={tbj:'',tbe:'pst',tbl:'plj',tba:'par',tbk:'pco',tbc:'cfg'};
 function lt(id){for(const k in PN){$(k).classList.toggle('on',k===id);if(PN[k])$(PN[k]).style.display=k===id?'flex':'none'}$('lmenu').style.display=id==='tbj'?'':'none';const cs=id==='tbk'||id==='tbl';CTD=id==='tbl'?3.32:3;CTY=id==='tbl'?.59:1.42;CTX=cs?.46*CTD*Math.tan(C.fov*Math.PI/360)*C.aspect:0;document.body.classList.toggle('cosm',cs);$('cn').textContent=SV.coins;if(id==='tbe')rStats();if(id==='tba')rArms();if(id==='tbk')cosDraw();shopOpen(id==='tbl')}
 for(const k in PN)$(k).onclick=()=>lt(k);
@@ -880,7 +883,10 @@ let k=segT(hx,hz,dx,dz,.22,hy);k=k<1?Math.max(0,k*.94):1;k=camK=k<camK?k:camK+(k
 C.lookAt(T.x+r.x*.8+f.x*cp*30,T.y+1.7-.5*ch+sp*30,T.z+r.z*.8+f.z*cp*30)}
 
 let last=performance.now();
-function loop(n){requestAnimationFrame(loop);const dt=Math.min(.05,(n-last)/1000);last=n;
+let prox=0;
+function loop(n){requestAnimationFrame(loop);
+const passo=1000/(CFG.fps===30?30:60);if(n<prox-3)return;prox+=passo;if(prox<n)prox=n+passo;
+const dt=Math.min(.05,(n-last)/1000);last=n;
 if(st.run){giro(dt);upd(dt)}else pyaw=ppit=0;
 hit=Math.max(0,hit-dt*2);$('hurt').style.opacity=hit;
 if(LB){const kk=Math.min(1,dt*6);CAMX+=(CTX-CAMX)*kk;CAMY+=(CTY-CAMY)*kk;CAMD+=(CTD-CAMD)*kk;C.position.set(CAMX,CAMY,CAMD);C.lookAt(CAMX,CAMY,0);lobAnim(n)}else{cam();const tf=SPR?72:65;if(Math.abs(C.fov-tf)>.05){C.fov+=(tf-C.fov)*Math.min(1,dt*6);C.updateProjectionMatrix()}sky.position.copy(C.position);cloudG.rotation.y+=dt*.004;shadowUpd();lampUpd();aimInfo();houseFade()}R.render(LB?LS:S,C);mmDraw();if(MMX)mmFull()}

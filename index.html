@@ -178,6 +178,9 @@ body.inlobby.cosm{background:#0a1030 radial-gradient(ellipse at 24% 72%,#2f4aa8 
 #bkp{align-items:flex-start;padding-top:calc(env(safe-area-inset-top,0px) + 6px)}
 #bkb{gap:6px;padding:8px 10px}
 #bkt{height:36px;flex:none}
+#cfps{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:800;letter-spacing:1px}
+#cfps span{flex:1}#cfps button{flex:1;padding:9px 4px;font:800 12px system-ui,sans-serif;border:0;background:#3a4166;color:#fff;border-radius:8px}
+#cfps button.on{background:#ffd24a;color:#4a3300}
 </style>
 </head>
 <body>
@@ -219,7 +222,7 @@ body.inlobby.cosm{background:#0a1030 radial-gradient(ellipse at 24% 72%,#2f4aa8 
 <label><span>Sensibilidade da câmera<b id='csenv'></b></span><input type='range' id='csen' min='40' max='200'></label>
 <label><span>Tamanho do HUD<b id='chsv'></b></span><input type='range' id='chs' min='70' max='130'></label>
 <label><span>Opacidade dos botões<b id='chov'></b></span><input type='range' id='cho' min='30' max='100'></label></div>
-<div id='ctg'><button id='cmm'></button><button id='ccr'></button><button id='csh'></button></div><button id='cbk'>SALVAR / RESTAURAR PROGRESSO</button><button id='cback'>VOLTAR</button></div></div><div id='lmenu'><div id='mis'><div id='misl'></div><button id='mism'>ver mais</button></div><div id='lmode'><button id='msolo' class='on'>SOLO</button><button id='mduo'>DUPLA</button></div><button id='lplay'>JOGAR</button><div id='lst'></div></div></div>
+<div id='ctg'><button id='cmm'></button><button id='ccr'></button><button id='csh'></button></div><div id='cfps'><span>Taxa de quadros</span><button id='f30'>30 FPS</button><button id='f60'>60 FPS</button></div><button id='cbk'>SALVAR / RESTAURAR PROGRESSO</button><button id='cback'>VOLTAR</button></div></div><div id='lmenu'><div id='mis'><div id='misl'></div><button id='mism'>ver mais</button></div><div id='lmode'><button id='msolo' class='on'>SOLO</button><button id='mduo'>DUPLA</button></div><button id='lplay'>JOGAR</button><div id='lst'></div></div></div>
 <div id="rot">Gire o celular para a horizontal para jogar</div>
 <canvas id="lbg"></canvas>
 <div id='mall'><div id='mbox'><div id='mhd'><b>MISSÕES</b><button id='mfe'>FECHAR</button></div><div id='mgrid'></div></div></div><div id='mok'></div>
