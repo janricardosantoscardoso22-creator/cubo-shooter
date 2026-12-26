@@ -151,6 +151,20 @@ body.inlobby.cosm{background:#0a1030 radial-gradient(ellipse at 24% 72%,#2f4aa8 
 #shh{font-size:13px;opacity:.8;font-weight:800}
 #rot{display:none;position:fixed;inset:0;z-index:30;background:var(--bg);align-items:center;justify-content:center;text-align:center;font-size:20px;padding:24px}
 @media (orientation:portrait){#rot{display:flex}}
+#mis{background:rgba(70,74,84,.58);border-radius:10px;padding:5px 8px 2px;text-align:left}
+.mi{padding:2px 0 3px}.mt{display:flex;justify-content:space-between;gap:6px;font-size:11px;font-weight:800;line-height:1.2;text-shadow:0 1px 2px #000}
+.mt b{color:#ffd24a;white-space:nowrap}.mbar{height:4px;background:rgba(0,0,0,.45);border-radius:3px;margin-top:2px;overflow:hidden}.mbar i{display:block;height:100%;background:#ffd24a}
+#mism{display:block;margin:0 auto;background:none;border:0;color:#fff;opacity:.85;font:700 11px system-ui,sans-serif;text-decoration:underline;padding:2px 10px}
+#mall{display:none;position:fixed;inset:0;z-index:25;background:rgba(5,8,20,.75);align-items:center;justify-content:center;color:#fff;pointer-events:auto}
+#mbox{width:min(640px,92vw);max-height:88vh;display:flex;flex-direction:column;background:rgba(40,44,56,.97);border:3px solid #ffd24a;border-radius:16px;padding:10px 12px}
+#mhd{display:flex;justify-content:space-between;align-items:center;font-size:18px}#mfe{background:#ffd24a;color:#4a3300;border:0;border-radius:8px;padding:6px 14px;font:800 13px system-ui,sans-serif}
+#mgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;overflow-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;margin-top:8px}
+#mgrid .mi{background:rgba(255,255,255,.08);border-radius:8px;padding:7px 9px}.mn{font-size:11px;opacity:.75;margin-top:3px}
+#mok{position:fixed;z-index:28;top:calc(env(safe-area-inset-top,0px) + 56px);left:50%;transform:translateX(-50%);background:rgba(30,34,48,.94);border:2px solid #ffd24a;border-radius:10px;color:#fff;padding:7px 16px;font-weight:900;font-size:13px;text-align:center;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .25s}
+#shg{grid-template-columns:1fr 1fr;align-content:start}
+.it{display:flex;flex-direction:column;gap:5px;text-align:center}.it .sq{width:100%}.itn{font-weight:900;font-size:13px;color:#ffd24a}
+.buy{background:#3ddc57;color:#06330f;border:0;border-radius:8px;padding:7px 2px;font:900 12px system-ui,sans-serif}.buy.no{background:#6b7080;color:#fff}.buy.on{background:#ffd24a;color:#4a3300}
+.itd{font-size:11px;font-style:italic;line-height:1.25;color:#e6ecff}
 </style>
 </head>
 <body>
@@ -192,9 +206,10 @@ body.inlobby.cosm{background:#0a1030 radial-gradient(ellipse at 24% 72%,#2f4aa8 
 <label><span>Sensibilidade da câmera<b id='csenv'></b></span><input type='range' id='csen' min='40' max='200'></label>
 <label><span>Tamanho do HUD<b id='chsv'></b></span><input type='range' id='chs' min='70' max='130'></label>
 <label><span>Opacidade dos botões<b id='chov'></b></span><input type='range' id='cho' min='30' max='100'></label></div>
-<div id='ctg'><button id='cmm'></button><button id='ccr'></button><button id='csh'></button></div><button id='cback'>VOLTAR</button></div></div><div id='lmenu'><div id='lmode'><button id='msolo' class='on'>SOLO</button><button id='mduo'>DUPLA</button></div><button id='lplay'>JOGAR</button><div id='lst'></div></div></div>
+<div id='ctg'><button id='cmm'></button><button id='ccr'></button><button id='csh'></button></div><button id='cback'>VOLTAR</button></div></div><div id='lmenu'><div id='mis'><div id='misl'></div><button id='mism'>ver mais</button></div><div id='lmode'><button id='msolo' class='on'>SOLO</button><button id='mduo'>DUPLA</button></div><button id='lplay'>JOGAR</button><div id='lst'></div></div></div>
 <div id="rot">Gire o celular para a horizontal para jogar</div>
 <canvas id="lbg"></canvas>
+<div id='mall'><div id='mbox'><div id='mhd'><b>MISSÕES</b><button id='mfe'>FECHAR</button></div><div id='mgrid'></div></div></div><div id='mok'></div>
 <script>
 /* cenário do lobby: praça de Natal com a torre do relógio */
 (()=>{const cv=document.getElementById('lbg'),x=cv.getContext('2d'),bg=document.createElement('canvas'),g=bg.getContext('2d');
