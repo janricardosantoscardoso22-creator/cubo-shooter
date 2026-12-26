@@ -147,7 +147,7 @@ function botGeos(cMain){
   return BOTGEO[cMain]={body:bake([H.pb,H.ph,H.aR,H.aL]),legL:bake([H.legL],true,H.parts.L.k),legR:bake([H.legR],true,H.parts.R.k),shinL:bake([H.parts.L.k],true),shinR:bake([H.parts.R.k],true)};
 }
 function buildHuman(cMain){
-  const low=cMain!==undefined,N=low?10:28;
+  const low=cMain!==undefined,N=low?10:16;
   const M=c=>new THREE.MeshLambertMaterial({color:c});
   const mBlu=M(low?cMain:0x3173c4),mChr=M(0x3c424c),mDrk=M(0x222428),mPnt=M(0x3a404a),mSkn=M(0xe7a87f),mHar=M(0x4c3224),mStp=M(0x2e2d2b),mPad=M(0x5c5f64),mBoot=M(0x45403b),mLine=M(0x2f6fbe),mMet=M(0x7c8086),mLip=M(0xb8705f),mWht=M(0xf1ebe4),mEye=M(0x4a2e1c),mShd=M(0xcf8c68);
   const extra=[],PI=Math.PI,TAU=PI*2;
@@ -186,36 +186,40 @@ function buildHuman(cMain){
     return grid(par,mat,g,0,0,ex)};
   // ---- tronco: ombros largos, peito cheio, cintura fina ----
   const pb=new THREE.Group();
-  const TT=[[.1,.215,.145,.145,0],[.2,.212,.142,.14,0],[.34,.236,.165,.152,0],[.48,.29,.2,.17,-.006],[.6,.34,.2,.18,0],[.68,.355,.172,.17,.006],[.74,.3,.135,.145,.012],[.775,.17,.11,.115,.015],[.8,.09,.085,.09,.015]];
-  const side=(a,y)=>Math.abs(Math.sin(a))>.76&&y<.56||(y>.56&&y<.72&&Math.abs(Math.sin(a))>.76+(y-.56)*1.2);
-  const trk=skin(pb,mBlu,TT,.1,.82,{keep:low?0:(a,y)=>!side(a,y)});
-  const sid=skin(pb,mChr,TT,.1,.82,{off:low?-.004:0,keep:side});
+  const TT=[[.1,.205,.14,.14,0],[.2,.2,.136,.135,0],[.34,.232,.165,.152,0],[.48,.29,.2,.17,-.006],[.6,.34,.2,.18,0],[.68,.355,.172,.17,.006],[.74,.3,.135,.145,.012],[.775,.17,.11,.115,.015],[.8,.09,.085,.09,.015]];
+  const side=(a,y)=>Math.abs(Math.sin(a))>.76&&y<.56||(y>.69&&Math.abs(Math.sin(a))>.62)||(y>.56&&y<.72&&Math.abs(Math.sin(a))>.76+(y-.56)*1.2);
+  const trk=skin(pb,mBlu,TT,.1,.82,{n:low?N:30,keep:low?0:(a,y)=>!side(a,y)});
+  const sid=skin(pb,mChr,TT,.1,.82,{n:low?N:30,off:low?-.004:0,keep:side});
   // alças do peitoral e das costas
   const stp=rib(pb,mStp,TT,[[PI+.9,.73],[PI+.5,.64],[PI,.53],[PI-.55,.4],[PI-1.25,.27]],.07,.014,0);
   rib(pb,mStp,TT,[[PI-.9,.73],[PI-.5,.64],[PI,.53],[PI+.55,.4],[PI+1.25,.27]],.07,.018);
   rib(pb,mStp,TT,[[.85,.73],[.4,.62],[0,.52],[-.5,.4],[-1.25,.27]],.085);
   rib(pb,mMet,TT,[[PI+.16,.56],[PI-.16,.5]],.07,.032);
-  rib(pb,mDrk,TT,[[PI,.14],[PI,.74]],.014,.006);
+  rib(pb,mMet,TT,[[PI,.16],[PI,.74]],.012,.008);
+  rib(pb,mDrk,TT,[[PI+.27,.575],[PI-.27,.485]],.095,.026);
+  rib(pb,mPad,TT,[[PI+.15,.553],[PI-.15,.507]],.05,.036);
   [-1,1].forEach(k=>{rib(pb,mDrk,TT,[[PI+k*.2,.78],[PI+k*.22,.68],[PI+k*.19,.58]],.015,.03);
     rib(pb,mDrk,TT,[[PI+k*1.0,.77],[PI+k*.85,.69]],.1,.022)});
   // capuz e gola
   const hod=tube(pb,mChr,[[0,.73,.02,.17,.14,.15],[0,.8,.025,.135,.12,.14],[0,.845,.025,.105,.098,.11]],0);
-  tube(pb,mChr,[[0,.8,.11,.08,.05],[0,.77,.16,.17,.055],[0,.68,.19,.16,.07],[0,.58,.185,.1,.05],[0,.53,.17,.02,.015]],1);
+  tube(pb,mChr,[[0,.81,.11,.1,.06],[0,.78,.165,.2,.075],[0,.69,.2,.19,.09],[0,.59,.19,.13,.065],[0,.51,.17,.02,.015]],1);
   // cinto, quadril e bolsas
   const HP=[[-.14,.07,.08,.09,0],[-.08,.19,.125,.14,0],[.02,.235,.145,.165,0],[.12,.22,.15,.15,0],[.17,.215,.145,.145,0]];
   skin(pb,mPnt,HP,-.14,.12,{ex:1,rows:5});
   const blt=skin(pb,mStp,HP,.11,.18,{off:.012,rows:2});
   rib(pb,mMet,HP,[[PI-.24,.145],[PI+.24,.145]],.062,.026);
+  rib(pb,mDrk,HP,[[PI-.11,.145],[PI+.11,.145]],.036,.034);
+  [-1,1].forEach(k=>rib(pb,mStp,HP,[[k*.22,.055],[k*.82,.055]],.022,.008));
   [-1,1].forEach(k=>tube(pb,mStp,[[k*.245,.17,-.02,.03,.05],[k*.262,.13,-.02,.052,.075],[k*.262,.01,-.02,.05,.072],[k*.255,-.02,-.02,.02,.03]],1,low?6:12,.6));
   // ---- cabeça: crânio, maxilar e queixo (origem em y=1.9) ----
   const ph=new THREE.Group();
-  const HD=[[-.042,.018,.018,.0,-.102],[-.03,.052,.042,.045,-.08],[0,.088,.086,.08,-.05],[.05,.125,.135,.118,-.02],[.11,.146,.152,.15,0],[.17,.154,.156,.165,.004],[.24,.155,.152,.168,.008],[.3,.14,.135,.152,.01],[.345,.105,.098,.115,.012],[.375,.05,.045,.055,.012],[.385,.001,.001,.001,.012]];
+  const HD=[[-.042,.018,.018,.0,-.102],[-.03,.052,.042,.045,-.08],[0,.102,.09,.082,-.05],[.05,.138,.138,.12,-.02],[.11,.146,.152,.15,0],[.17,.154,.156,.165,.004],[.24,.155,.152,.168,.008],[.3,.14,.135,.152,.01],[.345,.105,.098,.115,.012],[.375,.05,.045,.055,.012],[.385,.001,.001,.001,.012]];
   const gs=(v,c,w)=>Math.exp(-(((v-c)/w)**2));
   const bump=(x,y)=>.042*gs(x,0,.024)*(y<.095?gs(y,.095,.022):gs(y,.095,.07))-.018*gs(Math.abs(x),.062,.034)*gs(y,.163,.026)+.012*gs(y,.2,.022)*gs(x,0,.12)+.008*gs(x,0,.05)*gs(y,.005,.025);
   const front=(x,y,lift=0)=>{const r=at(HD,y),s=Math.min(.98,Math.abs(x)/r[1]),c=Math.pow(Math.max(0,1-Math.pow(s,2/.9)),.45);return[x,y,r[4]-r[2]*c-bump(x,y)-lift]};
   const hg=ys(-.05,.385,low?12:44).map(y=>ys(0,TAU,low?12:48).map(a=>{const p=pt(HD,a,y,0,.9);if(Math.cos(a)<0)p[2]-=bump(p[0],y)*Math.min(1,-Math.cos(a)*1.6);return p}));
   const hd=grid(ph,mSkn,hg,(i,j)=>[.25+j/(hg[0].length-1),1-Math.acos(Math.max(-1,Math.min(1,(-.05+.435*i/(hg.length-1)-.165)/.22)))/PI]);
-  tube(ph,mSkn,[[0,-.2,.03,.105,.095],[0,-.09,.02,.083,.08],[0,.03,.015,.078,.078]],0);
+  tube(ph,mSkn,[[0,-.22,.03,.13,.115],[0,-.09,.022,.103,.096],[0,.03,.018,.092,.09]],0);
   // detalhes do rosto aplicados sobre a pele: contorno (x,y) → remendo curvo
   const dec=(mat,cx,cy,w,hT,hB,lift,tilt=0)=>{const n=low?3:8,g=ys(0,1,low?2:4).map(v=>ys(1,-1,n).map(u=>{const k=Math.sqrt(Math.max(0,1-u*u*.93)),x=cx+u*w,y=cy+u*tilt+(-hB+(hT+hB)*v)*k;return front(x,y,lift)}));return grid(ph,mat,g,0,0,1)};
   [-1,1].forEach(k=>{const x=k*.062;
@@ -225,7 +229,7 @@ function buildHuman(cMain){
     dec(mDrk,x-k*.002,.162,.005,.005,.005,.0075);
     if(!low){dec(mWht,x-.006,.166,.0024,.0024,.0024,.009);
       dec(mHar,x,.1725,.033,.005,-.001,.008,k*.001);dec(mShd,x,.152,.028,.001,.002,.006)}
-    dec(mHar,k*.068,.2,.043,.011,.003,.008,k*.007);
+    dec(mHar,k*.066,.198,.046,.015,.005,.008,k*.008);
     if(!low)dec(mShd,k*.017,.092,.008,.006,.006,.003);
     tube(ph,mSkn,[[k*.148,.1,.012,.008,.012],[k*.162,.13,.02,.014,.026],[k*.168,.175,.024,.016,.03],[k*.158,.198,.022,.006,.014]],1,low?6:10);
   });
@@ -237,7 +241,7 @@ function buildHuman(cMain){
   const HR=[[.06,.15,.15,.14,0],...HD.slice(4,7),[.3,.152,.148,.164,.01],[.355,.125,.122,.132,.012],[.4,.075,.08,.08,.0],[.418,.001,.001,.001,0]];
   const hr=grid(ph,mHar,ys(0,1,low?6:16).map(t=>ys(0,TAU,low?12:48).map(a=>pt(HR,a,line(a)+(.418-line(a))*t,.008,.9))));
   const locks=[],lock=(x,y,z,dx,dy,dz,r)=>locks.push(tube(ph,mHar,[[x,y,z,r*.7,r*.6],[x+dx*.3,y+dy*.75,z+dz*.2,r,r*.85],[x+dx*.7,y+dy,z+dz*.62,r*.8,r*.65],[x+dx,y+dy*.55,z+dz,.004,.004]],1,low?5:8));
-  (low?[[-.06,.04],[0,.05],[.06,.042]]:[[-.095,.034],[-.062,.04],[-.028,.046],[.008,.05],[.045,.048],[.08,.042],[.105,.03]]).forEach(([x,r],i)=>lock(x-.02,.284+(i%2)*.006,-.135+Math.abs(x)*.25,.085,.068+r*.55,.14,r*.92));
+  (low?[[-.06,.04],[0,.05],[.06,.042]]:[[-.095,.034],[-.062,.04],[-.028,.046],[.008,.05],[.045,.048],[.08,.042],[.105,.03]]).forEach(([x,r],i)=>lock(x-.02,.284+(i%2)*.006,-.135+Math.abs(x)*.25,.085,.09+r*.6,.15,r*.95));
   if(!low)[[-.07,.355,-.03],[0,.375,-.02],[.065,.36,-.035],[-.035,.36,.05],[.04,.365,.045]].forEach(([x,y,z])=>lock(x-.02,y,z,.07,.04,.1,.03));
   let brd=null;const spc=[];
   if(!low){
@@ -251,10 +255,12 @@ function buildHuman(cMain){
     wire([[-.02,.172,z],[0,.18,z-.008],[.02,.172,z]]);
     brd.visible=false;spc.forEach(o=>o.visible=false);
   }
+  ph.scale.setScalar(.82);
   // ---- pernas: calça cargo folgada e coturno (quadril em 0, joelho em -.48) ----
   const mkLeg=s=>{
     const g=new THREE.Group(),k=new THREE.Group();k.position.y=-.48;g.add(k);
     const TH=[[-.5,.092,.097,.097,0,s*.02],[-.42,.098,.105,.105,0,s*.018],[-.28,.115,.118,.125,0,s*.008],[-.13,.13,.13,.145,0,-s*.004],[-.02,.13,.13,.155,.01,-s*.015],[.05,.09,.1,.12,.01,-s*.03]];
+    TH.forEach(t=>{t[1]*=.9;t[2]*=.9;t[3]*=.9});
     const th=skin(g,mPnt,TH,-.5,.05,{rows:low?5:12});
     const kn=tube(k,mPnt,[[s*.02,.05,0,.091,.095],[s*.02,0,-.004,.096,.102],[s*.022,-.05,0,.09,.095]],0);
     const SH=[[-.365,.078,.084,.084,.008,s*.028],[-.33,.11,.108,.118,.008,s*.028],[-.27,.092,.095,.11,.006,s*.027],[-.17,.103,.095,.13,.008,s*.025],[-.05,.092,.092,.102,0,s*.022],[.01,.09,.092,.094,0,s*.02]];
@@ -262,7 +268,9 @@ function buildHuman(cMain){
     // joelheira, correias, bolso cargo e friso azul
     skin(k,mPad,SH,-.11,.04,{off:.024,a0:PI-.95,a1:PI+.95,rows:low?3:8,n:low?4:14,ex:1,keep:(a,y)=>((a-PI)/.95)**2+((y+.035)/.078)**2<1.15});
     [-.085,.015].forEach(y=>skin(k,mStp,SH,y-.015,y+.015,{off:.012,rows:1,ex:1}));
-    [-.2,-.29].forEach(y=>skin(g,mStp,TH,y-.022,y+.022,{off:.01,rows:1,ex:1}));
+    if(s>0){[-.2,-.29].forEach(y=>skin(g,mStp,TH,y-.024,y+.024,{off:.013,rows:1,ex:1}));
+      rib(g,mStp,TH,[[PI-.15,.03],[PI-.55,-.08],[PI-1,-.19]],.045,.018);
+      [-.2,-.29].forEach(y=>rib(g,mMet,TH,[[PI-.62,y],[PI-.82,y]],.034,.022));}
     skin(g,mChr,TH,-.34,-.13,{off:.036,a0:s*PI/2-.75,a1:s*PI/2+.75,rows:3,n:6,ex:1});
     rib(g,mLine,TH,[[PI-s*.5,-.02],[PI-s*.95,-.2],[PI-s*.55,-.44]],.012,.006);
     // coturno: cano, peito do pé arredondado, sola e cadarço
@@ -283,6 +291,7 @@ function buildHuman(cMain){
     const at1=(t,r,r2)=>[0,-t*L1,0,r,r2||r],at2=(t,r,r2)=>[0,-t*L2,0,r,r2||r];
     const sl=tube(j,mBlu,[at1(-.19,.004),at1(-.14,.072),at1(0,.11,.112),at1(.2,.108,.106),at1(.4,.098),at1(.56,.092)],0);
     sleeves.push(sl);
+    tube(j,mChr,[[s*.05,.02,0,.02,.03],[s*.062,-.03,0,.058,.075],[s*.052,-.2*L1-.02,0,.055,.07],[s*.045,-.5*L1,0,.052,.06]],1,8);
     tube(j,mChr,[at1(.5,.09),at1(.54,.106),at1(.66,.102),at1(.69,.086)],1);
     tube(j,mSkn,[at1(.55,.085),at1(.74,.087,.092),at1(.92,.071),at1(1,.064)],0);
     ball(e,mSkn,.067,0,0,0);
@@ -298,8 +307,9 @@ function buildHuman(cMain){
   };
   const AR=mkArm(1),AL=mkArm(-1);
   // esferas nas articulações: não abrem quando a perna dobra
-  [L,R].forEach((q,i)=>{const s=i?1:-1;ball(q.g,mPnt,.122,-s*.008,-.01,.008);ball(q.k,mPnt,.104,s*.021,0,.001)});
+  [L,R].forEach((q,i)=>{const s=i?1:-1;ball(q.g,mPnt,.11,-s*.008,-.01,.008);ball(q.k,mPnt,.104,s*.021,0,.001)});
   const eyL=new THREE.Group(),eyR=new THREE.Group();ph.add(eyL,eyR);
+  if(!low)[pb,L.g,R.g,AR.g,AL.g].forEach(q=>q.traverse(o=>{if(o.isMesh){o.geometry=o.geometry.toNonIndexed();o.geometry.computeVertexNormals()}}));
   return{pb,ph,eyL,eyR,legL:L.g,legR:R.g,aR:AR.g,aL:AL.g,parts:{arms:[AR,AL],trk,sid,hod,stp,blt,hd,hr,L,R,AR,AL,extra,sleeves,locks,brd,spc},mats:{mBlu,mChr,mDrk,mPnt,mSkn,mHar,mStp}};
 }
 const LOOK=[null,
