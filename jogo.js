@@ -1326,7 +1326,13 @@ return`<div class='mi'><div class='mt'><span>${txt}</span><b>+${rc} RC</b></div>
 function misDraw(){if(!$('misl'))return;$('misl').innerHTML=SV.mis.slice(0,3).map(m=>misHTML(m)).join('');$('mgrid').innerHTML=SV.mis.map(m=>misHTML(m,1)).join('');$('cn').textContent=SV.coins}
 function mis(ev,v,qtd=1){let mudou=false,feita=false;SV.mis.forEach((m,k)=>{const[e,meta,rc,txt,f]=MISSOES[m.i];if(e!==ev||(f&&!f(v)))return;m.p+=qtd;mudou=true;
 if(m.p>=meta){feita=true;SV.coins+=rc;avisa(`Missão concluída: ${txt}  +${rc} RC`);SV.mis[k]=sorteia(SV.mis.map(x=>x.i))}});
-if(mudou){svSave();misDraw()}}
+if(!mudou)return;
+if(ev!=='tempo'||feita||Date.now()-misGravou>=15000){svSave();misGravou=Date.now()}
+if(document.body.classList.contains('inlobby'))misDraw();else misSuja=true}
+var misGravou=0,misSuja=false;
+new MutationObserver(()=>{if(misSuja&&document.body.classList.contains('inlobby')){misSuja=false;misDraw()}}).observe(document.body,{attributes:true,attributeFilter:['class']});
+// ao sair ou minimizar, grava o que faltava
+['visibilitychange','pagehide'].forEach(n=>addEventListener(n,()=>svSave()));
 // tempo jogado (só com a partida rodando e o jogador vivo)
 setInterval(()=>{if(st.run&&!st.dead&&!document.hidden&&!document.body.classList.contains('inlobby')){mis('tempo',0,1)}},1000);
 function shopBtns(){if(!$('shg'))return;Array.from($('shg').children).forEach((d,j)=>{const k=j+1,b=d.querySelector('.buy'),tem=SV.own[k],p=SKM[k].p;b.textContent=tem?'ADQUIRIDO ✓':`COMPRAR · ${p} RC`;b.disabled=!!tem;b.className='buy'+(tem?' on':SV.coins<p?' no':'')})}
@@ -1368,7 +1374,16 @@ var ICW=[];
 (()=>{
 const L=c=>new THREE.MeshLambertMaterial({color:c,emissive:new THREE.Color(c).multiplyScalar(.18)}),traco=new THREE.LineBasicMaterial({color:0x17110c});
 const areia=L(0xc4ad7c),aco=L(0x5d626b),preto=L(0x33353d),mad=L(0x9a5f2e),verde=L(0x5f7d3a),neve=L(0xf2f7ff),azul=L(0x4aa3e0),verm=L(0xc23b32);
-function modelo(id){const g=new THREE.Group();
+const MODC=[];
+// monta cada arma uma vez só; as cópias dividem a mesma geometria
+function modelo(id){return(MODC[id]||(MODC[id]=agrupa(monta(id)))).clone()}
+function agrupa(g){const porMat=new Map(),linhas=[];
+g.children.forEach(o=>{o.updateMatrix();const q=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone();q.applyMatrix4(o.matrix);(porMat.get(o.material)||porMat.set(o.material,[]).get(o.material)).push(q);
+o.children.forEach(l=>linhas.push(l.geometry.clone().applyMatrix4(o.matrix)))});
+const junta=(lista,nomes)=>{const r=new THREE.BufferGeometry();nomes.forEach(([n,t])=>{const a=[];lista.forEach(q=>{const v=q.attributes[n].array;for(let i=0;i<v.length;i++)a.push(v[i])});r.setAttribute(n,new THREE.Float32BufferAttribute(a,t))});return r};
+const out=new THREE.Group();porMat.forEach((l,m)=>out.add(new THREE.Mesh(junta(l,[['position',3],['normal',3],['uv',2]]),m)));
+out.add(new THREE.LineSegments(junta(linhas,[['position',3]]),traco));return out}
+function monta(id){const g=new THREE.Group();
 const put=(geo,m,x,y,z)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo,35),traco));g.add(o);return o};
 // perfil lateral: pontos [frente, altura]
 const P=(pts,esp,m)=>{const s=new THREE.Shape(pts.map(p=>new THREE.Vector2(p[0],p[1])));return put(new THREE.ExtrudeGeometry(s,{depth:esp,bevelEnabled:true,bevelSize:.012,bevelThickness:.012,bevelSegments:1}).translate(0,0,-esp/2).rotateY(Math.PI/2),m,0,0,0)};
@@ -1465,3 +1480,15 @@ return WRAPM=new THREE.MeshLambertMaterial({map:t,emissive:0x2a1010})}
 // troca só o material das armas do jogador (o contorno desenhado continua)
 function aplicaWrap(on){W.forEach(w=>w.g.traverse(o=>{if(!o.isMesh||o===mf)return;if(!o.userData.arma)o.userData.arma=o.material;o.material=on?matWrap():o.userData.arma}))}
 aplicaWrap(SV.wrap);
+
+/* ===== VEGETAÇÃO EM SETORES: a câmera e a sombra pulam o que está fora de vista ===== */
+{const CEL=70,m4=new THREE.Matrix4(),v=new THREE.Vector3();
+S.children.filter(o=>o.isInstancedMesh&&o.material.isMeshLambertMaterial).forEach(im=>{
+const geo=im.geometry;if(!geo.boundingSphere)geo.computeBoundingSphere();
+const setores=new Map();for(let i=0;i<im.count;i++){im.getMatrixAt(i,m4);v.setFromMatrixPosition(m4);const c=Math.floor(v.x/CEL)+','+Math.floor(v.z/CEL);(setores.get(c)||setores.set(c,[]).get(c)).push(i)}
+setores.forEach(ids=>{const g=new THREE.BufferGeometry();g.setIndex(geo.index);for(const n in geo.attributes)g.setAttribute(n,geo.attributes[n]);
+const parte=new THREE.InstancedMesh(g,im.material,ids.length),caixa=new THREE.Box3();let folga=0;
+ids.forEach((i,k)=>{im.getMatrixAt(i,m4);parte.setMatrixAt(k,m4);const centro=geo.boundingSphere.center.clone().applyMatrix4(m4);caixa.expandByPoint(centro);folga=Math.max(folga,geo.boundingSphere.radius*m4.getMaxScaleOnAxis())});
+g.boundingSphere=caixa.getBoundingSphere(new THREE.Sphere());g.boundingSphere.radius+=folga;
+parte.castShadow=im.castShadow;parte.receiveShadow=im.receiveShadow;S.add(parte)});
+S.remove(im)})}
