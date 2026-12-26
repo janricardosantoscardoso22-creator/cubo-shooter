@@ -185,6 +185,9 @@ body.inlobby.cosm{background:#0a1030 radial-gradient(ellipse at 24% 72%,#2f4aa8 
 body.mirando #mira{background:rgba(255,210,74,.6)}body.inlobby #mira{display:none!important}
 body.mirando::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:1;background:radial-gradient(circle at 50% 50%,transparent 32vh,rgba(0,0,0,.82) 48vh)}
 #slots .sl:not(.own)>*{visibility:hidden}.sl svg{width:28px;height:14px}
+#med{display:none;position:fixed;z-index:29;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 4px);background:rgba(0,0,0,.72);color:#8dff9a;font:700 11px/1.35 ui-monospace,monospace;white-space:pre;text-align:center;padding:4px 10px;border-radius:8px;pointer-events:none}
+#bmed{padding:9px;border:0;border-radius:8px;background:#3a4166;color:#fff;font:800 12px system-ui,sans-serif}
+#bmed.on{background:#ffd24a;color:#4a3300}
 </style>
 </head>
 <body>
@@ -226,11 +229,12 @@ body.mirando::after{content:'';position:fixed;inset:0;pointer-events:none;z-inde
 <label><span>Sensibilidade da câmera<b id='csenv'></b></span><input type='range' id='csen' min='40' max='200'></label>
 <label><span>Tamanho do HUD<b id='chsv'></b></span><input type='range' id='chs' min='70' max='130'></label>
 <label><span>Opacidade dos botões<b id='chov'></b></span><input type='range' id='cho' min='30' max='100'></label></div>
-<div id='ctg'><button id='cmm'></button><button id='ccr'></button><button id='csh'></button></div><div id='cfps'><span>Taxa de quadros</span><button id='f30'>30 FPS</button><button id='f60'>60 FPS</button></div><button id='cbk'>SALVAR / RESTAURAR PROGRESSO</button><button id='cback'>VOLTAR</button></div></div><div id='lmenu'><div id='mis'><div id='misl'></div><button id='mism'>ver mais</button></div><div id='lmode'><button id='msolo' class='on'>SOLO</button><button id='mduo'>DUPLA</button></div><button id='lplay'>JOGAR</button><div id='lst'></div></div></div>
+<div id='ctg'><button id='cmm'></button><button id='ccr'></button><button id='csh'></button></div><div id='cfps'><span>Taxa de quadros</span><button id='f30'>30 FPS</button><button id='f60'>60 FPS</button></div><button id='bmed'>MEDIDOR: DESLIGADO</button><button id='cbk'>SALVAR / RESTAURAR PROGRESSO</button><button id='cback'>VOLTAR</button></div></div><div id='lmenu'><div id='mis'><div id='misl'></div><button id='mism'>ver mais</button></div><div id='lmode'><button id='msolo' class='on'>SOLO</button><button id='mduo'>DUPLA</button></div><button id='lplay'>JOGAR</button><div id='lst'></div></div></div>
 <div id="rot">Gire o celular para a horizontal para jogar</div>
 <canvas id="lbg"></canvas>
 <div id='mall'><div id='mbox'><div id='mhd'><b>MISSÕES</b><button id='mfe'>FECHAR</button></div><div id='mgrid'></div></div></div><div id='mok'></div>
 <div id='bkp'><div id='bkb'><b>SEU PROGRESSO</b><textarea id='bkt' spellcheck='false'></textarea><div><button id='bkc'>COPIAR</button><button id='bkv'>COLAR</button><button id='bkr'>RESTAURAR</button><button id='bkf'>FECHAR</button></div><small>Copie o código e guarde. Para restaurar, toque em COLAR e depois em RESTAURAR.</small></div></div>
+<div id='med'>medindo…</div>
 <script>
 /* cenário do lobby: praça de Natal com a torre do relógio */
 (()=>{const cv=document.getElementById('lbg'),x=cv.getContext('2d'),bg=document.createElement('canvas'),g=bg.getContext('2d');

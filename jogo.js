@@ -485,7 +485,7 @@ $('lplay').onclick=()=>{aud();if(mmT){clearInterval(mmT);mmT=null;$('lplay').tex
 const tot=MODE==='duo'?20:25,wait=4000+Math.random()*6000,t0=performance.now();$('lplay').textContent='CANCELAR';$('lplay').classList.add('cx');
 mmT=setInterval(()=>{const k=Math.min(1,(performance.now()-t0)/wait);$('lst').textContent='Procurando partida… '+Math.max(1,Math.floor(k*tot))+'/'+tot;if(k>=1){clearInterval(mmT);mmT=null;startMatch()}},200)};
 $('lgo').onclick=()=>{aud();$('load').style.display='none';toLobby()};
-const CFG=Object.assign({vol:1,sen:1,hs:1,ho:1,mm:1,cr:1,sh:1,fps:60},(()=>{try{return JSON.parse(localStorage.getItem('cubo_cfg'))||{}}catch(e){return{}}})());
+const CFG=Object.assign({vol:1,sen:1,hs:1,ho:1,mm:1,cr:1,sh:1,fps:60,med:0},(()=>{try{return JSON.parse(localStorage.getItem('cubo_cfg'))||{}}catch(e){return{}}})());
 function svCfg(){try{localStorage.setItem('cubo_cfg',JSON.stringify(CFG))}catch(e){}}
 function applyCfg(){const r=document.documentElement.style;r.setProperty('--hs',CFG.hs);r.setProperty('--ho',CFG.ho);document.body.classList.toggle('nomm',!CFG.mm);document.body.classList.toggle('nocr',!CFG.cr);dl.castShadow=!!CFG.sh;if(OUT)OUT.gain.value=.55*CFG.vol}
 function bindS(id,key){const e=$(id),v=$(id+'v');e.value=Math.round(CFG[key]*100);v.textContent=e.value+'%';e.addEventListener('input',()=>{CFG[key]=e.value/100;v.textContent=e.value+'%';applyCfg();svCfg()})}
@@ -921,10 +921,11 @@ let last=performance.now();
 let prox=0;
 function loop(n){requestAnimationFrame(loop);
 const passo=1000/(CFG.fps===30?30:60);if(n<prox-3)return;prox+=passo;if(prox<n)prox=n+passo;
+const t0=performance.now(),intervalo=n-last;
 const dt=Math.min(.05,(n-last)/1000);last=n;
 if(st.run){giro(dt);upd(dt)}else pyaw=ppit=0;
 hit=Math.max(0,hit-dt*2);$('hurt').style.opacity=hit;
-if(LB){const kk=Math.min(1,dt*6);CAMX+=(CTX-CAMX)*kk;CAMY+=(CTY-CAMY)*kk;CAMD+=(CTD-CAMD)*kk;C.position.set(CAMX,CAMY,CAMD);C.lookAt(CAMX,CAMY,0);lobAnim(n)}else{cam();const tf=document.body.classList.contains('mirando')?26:SPR?72:65;if(Math.abs(C.fov-tf)>.05){C.fov+=(tf-C.fov)*Math.min(1,dt*6);C.updateProjectionMatrix()}sky.position.copy(C.position);cloudG.rotation.y+=dt*.004;shadowUpd();lampUpd();aimInfo();houseFade()}R.render(LB?LS:S,C);mmDraw();if(MMX)mmFull()}
+if(LB){const kk=Math.min(1,dt*6);CAMX+=(CTX-CAMX)*kk;CAMY+=(CTY-CAMY)*kk;CAMD+=(CTD-CAMD)*kk;C.position.set(CAMX,CAMY,CAMD);C.lookAt(CAMX,CAMY,0);lobAnim(n)}else{cam();const tf=document.body.classList.contains('mirando')?26:SPR?72:65;if(Math.abs(C.fov-tf)>.05){C.fov+=(tf-C.fov)*Math.min(1,dt*6);C.updateProjectionMatrix()}sky.position.copy(C.position);cloudG.rotation.y+=dt*.004;shadowUpd();lampUpd();aimInfo();houseFade()}const t1=performance.now();R.info.autoReset=false;R.info.reset();R.render(LB?LS:S,C);const t2=performance.now();mmDraw();medir(intervalo,t1-t0,t2-t1,performance.now()-t2);if(MMX)mmFull()}
 requestAnimationFrame(loop);
 
 // controles de toque
@@ -1492,3 +1493,13 @@ ids.forEach((i,k)=>{im.getMatrixAt(i,m4);parte.setMatrixAt(k,m4);const centro=ge
 g.boundingSphere=caixa.getBoundingSphere(new THREE.Sphere());g.boundingSphere.radius+=folga;
 parte.castShadow=im.castShadow;parte.receiveShadow=im.receiveShadow;S.add(parte)});
 S.remove(im)})}
+
+/* ===== MEDIDOR DE DESEMPENHO ===== */
+var MED={n:0,t:0,pior:0,log:0,des:0,mapa:0};
+function medir(intervalo,log,des,mapa){const el=$('med');if(!el||!CFG.med||intervalo>1000)return;
+MED.n++;MED.t+=intervalo;MED.pior=Math.max(MED.pior,intervalo);MED.log+=log;MED.des+=des;MED.mapa+=mapa;
+if(MED.t<500)return;const m=v=>(v/MED.n).toFixed(1),r=R.info.render,c=R.domElement;
+el.textContent=`FPS ${Math.round(MED.n*1000/MED.t)} · pior quadro ${Math.round(MED.pior)} ms\nLógica ${m(MED.log)} ms · Desenho ${m(MED.des)} ms · Mapa ${m(MED.mapa)} ms\nOrdens ${r.calls} · Triângulos ${Math.round(r.triangles/1000)} mil\nTela ${c.width}×${c.height} · ${st.run&&!document.body.classList.contains('inlobby')?'partida':'lobby'}`;
+MED={n:0,t:0,pior:0,log:0,des:0,mapa:0}}
+function medBtn(){const b=$('bmed');if(b){b.textContent=CFG.med?'MEDIDOR: LIGADO':'MEDIDOR: DESLIGADO';b.classList.toggle('on',!!CFG.med)}if($('med'))$('med').style.display=CFG.med?'block':'none'}
+if($('bmed'))$('bmed').onclick=()=>{CFG.med=CFG.med?0:1;svCfg();medBtn()};medBtn();
