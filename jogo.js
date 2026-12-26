@@ -554,7 +554,7 @@ const wi=k===4?0:(k===0?1:2),w=W[wi],ad=wi===0?30:(wi===1?24:8);r=r||0;
 if(!w.own){w.own=1;w.rar=r;applyRar(w);w.a=w.mag;w.r=wi===1?36:12;toast(RAR[r].n+': '+WN[wi])}
 else if(r>w.rar){w.rar=r;applyRar(w);w.a=w.mag;w.r=Math.min(w.rr,w.r+ad);toast('Melhorou: '+WN[wi]+' '+RAR[r].n)}
 else{w.r=Math.min(w.rr,w.r+ad);toast('Munição: '+WN[wi])}}
-const SV=Object.assign({wins:0,deaths:0,kills:0,matches:0,winSolo:0,winDuo:0,coins:0,skin:0,shots:{}},(()=>{try{return JSON.parse(localStorage.getItem('cubo_sv'))||{}}catch(e){return{}}})());
+const SV=Object.assign({wins:0,deaths:0,kills:0,matches:0,winSolo:0,winDuo:0,coins:0,skin:0,shots:{}},(()=>{for(const k of['cubo_sv','cubo_sv_bkp'])try{const v=JSON.parse(localStorage.getItem(k));if(v){localStorage.setItem('cubo_sv_bkp',JSON.stringify(v));return v}}catch(e){}return{}})());
 SV.shots=Object.assign({rifle:0,pistol:0,shotgun:0},SV.shots);
 function svSave(){try{localStorage.setItem('cubo_sv',JSON.stringify(SV))}catch(e){}}
 addEventListener('pagehide',svSave);
@@ -581,12 +581,20 @@ const bb=TX(96,120,(x,R)=>{sp(R,24,30);R(4,0,16,1,k.wh);R(7,7,4,13,k.kk);R(11,7,
 const bs=TX(60,120,(x,R)=>sp(R,15,30)),bt=TX(96,60,(x,R)=>R(0,0,24,15,k.bl)),bm=TX(96,60,(x,R)=>R(0,0,24,15,k.jn));
 return{ph:[hs(0),hs(1),ht,hd,hb,hf],pb:[bs,bs,bt,bm,bb,bf],lg:legSet(k.jn,k.jn2,k.sj),ar:armSet(18,6,k.kk,k.wh,k.sk,0),al:armSet(21,3,k.kk,k.wh,k.sk,0)}}
 const SKC={};function SKA(i){return SKC[i]||(SKC[i]=i===1?skin1():skin2())}
-function gorroIcone(){const c=document.createElement('canvas');c.width=72;c.height=84;const x=c.getContext('2d'),f=(cor,fn)=>{x.fillStyle=cor;x.strokeStyle='#3a1216';x.lineWidth=2;x.beginPath();fn();x.fill();x.stroke()};
-f('#d8262f',()=>{x.moveTo(12,58);x.quadraticCurveTo(20,14,44,16);x.quadraticCurveTo(62,20,64,42);x.lineTo(52,36);x.quadraticCurveTo(54,46,58,58)});
-f('#ffffff',()=>{x.ellipse(35,61,28,9,0,0,7)});f('#ffffff',()=>{x.arc(61,45,9,0,7)});return c}
-function skinIcon(i){if(SKM[i].gorro)return gorroIcone();const S=SKA(i),c=document.createElement('canvas');c.width=72;c.height=84;const x=c.getContext('2d');x.imageSmoothingEnabled=false;const s=34,cx=36,gh=82;
-x.drawImage(S.lg[5],cx-11.9,gh-.7*s,10.2,.7*s);x.drawImage(S.lg[5],cx+1.7,gh-.7*s,10.2,.7*s);x.drawImage(S.pb[5],cx-.4*s,gh-1.6*s,.8*s,s);x.drawImage(S.ph[5],cx-.3*s,gh-2.2*s,.6*s,.6*s);
-x.drawImage(S.ar[5],cx-.6*s,gh-1.4*s,.2*s,.2*s);x.drawImage(S.ar[5],cx+.4*s,gh-1.4*s,.2*s,.2*s);return c}
+let ICR=null;
+// copia só o desenho (sem userData, que o clone() do Three tentaria converter em texto)
+function copia(o){const n=o.isMesh?new THREE.Mesh(o.geometry,o.material):new THREE.Group();n.position.copy(o.position);n.quaternion.copy(o.quaternion);n.scale.copy(o.scale);n.visible=o.visible;o.children.forEach(f=>n.add(copia(f)));return n}
+// ícone de qualquer item = o próprio modelo 3D em miniatura (vale para os próximos itens também)
+function skinIcon(i){const c=document.createElement('canvas');c.width=144;c.height=168;
+try{if(!ICR){ICR=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});ICR.setSize(144,168,false)}
+const cena=new THREE.Scene(),obj=new THREE.Group(),luz=new THREE.DirectionalLight(0xffffff,.65);luz.position.set(-2,3,-4);cena.add(new THREE.HemisphereLight(0xffffff,0x667088,.75),luz,obj);
+if(SKM[i].gorro){const g=copia(GORRO);g.visible=true;g.position.set(0,0,0);obj.add(g)}
+else{const antes=GORRO.visible;gorroVis(false);applySkin(i);[HM.pb,HM.ph,HM.legL,HM.legR,HM.aR,HM.aL].forEach(p=>obj.add(copia(p)));applySkin(SHP&&!SKM[SHP].gorro?SHP:SV.skin);gorroVis(antes)}
+obj.updateMatrixWorld(true);const cx=new THREE.Box3(),um=new THREE.Box3();
+obj.traverseVisible(o=>{if(o.isMesh){o.geometry.computeBoundingBox();cx.union(um.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld))}});
+const m=cx.getCenter(new THREE.Vector3()),t=cx.getSize(new THREE.Vector3()),r=Math.max(t.y/2,t.x/2*168/144)*1.08,cam=new THREE.OrthographicCamera(-r*144/168,r*144/168,r,-r,.1,50);
+cam.position.set(m.x-2,m.y+(SKM[i].gorro?1.6:.6),m.z-6);cam.lookAt(m);ICR.render(cena,cam);c.getContext('2d').drawImage(ICR.domElement,0,0)}catch(e){console.warn('icone',e)}
+return c}
 const DEFM={};
 function applySkinOld(i){const L=[['h',ph],['b',pb],['l',legL],['r',legR],['a',aR],['c',aL]];if(!DEFM.h)L.forEach(a=>DEFM[a[0]]=a[1].material);
 if(!i){L.forEach(a=>a[1].material=DEFM[a[0]]);eyL.visible=eyR.visible=true;return}
@@ -1292,10 +1300,22 @@ const b=$('ceq');if(!b)return;b.textContent=usando(cosSel)?'DESEQUIPAR':'EQUIPAR
 b.onclick=()=>{if(!cosSel)SV.skin=0;else if(SKM[cosSel].gorro)SV.hat=SV.hat?0:1;else SV.skin=SV.skin===cosSel?0:cosSel;svSave();applySkin(SV.skin);gorroVis(SV.hat);cosDraw()}}
 // ---- modelo 3D do gorro, preso à cabeça
 const GORRO=new THREE.Group();{const M=c=>new THREE.MeshLambertMaterial({color:c}),v=M(0xd8262f),br=M(0xffffff),peca=(g,m,x,y,z,rz=0)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.rotation.z=rz;o.castShadow=true;GORRO.add(o);return o},cil=(a,b,c)=>new THREE.CylinderGeometry(a,b,c,20);
-peca(new THREE.TorusGeometry(.163,.038,10,28),br,0,.285,.008).rotation.x=Math.PI/2;
-peca(cil(.118,.17,.13),v,0,.35,.008);peca(cil(.064,.12,.13),v,.035,.465,.008,-.6);peca(cil(.026,.066,.13),v,.12,.515,.008,-1.35);
-peca(new THREE.SphereGeometry(.052,12,10),br,.19,.51,.008)}
+const ab=peca(new THREE.TorusGeometry(.188,.036,10,32),br,0,.262,.01);ab.rotation.x=Math.PI/2;ab.scale.y=1.08;
+peca(new THREE.LatheGeometry([[.188,.255],[.187,.31],[.173,.37],[.14,.425],[.095,.465],[.05,.488],[.001,.495]].map(p=>new THREE.Vector2(...p)),32),v,0,0,.01).scale.z=1.08;
+peca(cil(.06,.11,.12),v,.05,.515,.01,-.75);peca(cil(.026,.062,.13),v,.14,.545,.01,-1.45);
+peca(new THREE.SphereGeometry(.055,12,10),br,.215,.53,.01)}
 ph.add(GORRO);
-function gorroVis(on){GORRO.visible=!!on}
+function gorroVis(on){GORRO.visible=!!on;HM.parts.locks.forEach(o=>o.scale.setScalar(on?0:1))}
 if($('mism')){$('mism').onclick=()=>{misDraw();$('mall').style.display='flex'};$('mfe').onclick=()=>$('mall').style.display='none'}
 applySkin(SV.skin);gorroVis(SV.hat);misDraw();cosDraw();
+
+/* ===== CÓDIGO DO PROGRESSO ===== */
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+if($('cbk')){let certeza=false;
+$('cbk').onclick=()=>{$('bkt').value=btoa(encodeURIComponent(JSON.stringify(SV)));certeza=false;$('bkr').textContent='RESTAURAR';$('bkp').style.display='flex'};
+$('bkf').onclick=()=>$('bkp').style.display='none';
+$('bkc').onclick=()=>{const t=$('bkt');t.select();try{navigator.clipboard?navigator.clipboard.writeText(t.value).catch(()=>document.execCommand('copy')):document.execCommand('copy')}catch(e){}avisa('Código copiado! Guarde em um lugar seguro')};
+$('bkr').onclick=()=>{let d=null;try{d=JSON.parse(decodeURIComponent(atob($('bkt').value.trim())))}catch(e){}
+if(!d||typeof d.coins!=='number'){avisa('Código inválido');return}
+if(!certeza){certeza=true;$('bkr').textContent='TOQUE DE NOVO PARA CONFIRMAR';return}
+Object.assign(SV,d);svSave();location.reload()}}

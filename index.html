@@ -167,6 +167,12 @@ body.inlobby.cosm{background:#0a1030 radial-gradient(ellipse at 24% 72%,#2f4aa8 
 .itd{font-size:11px;font-style:italic;line-height:1.25;color:#e6ecff}
 #ceq{background:#ffd24a;color:#4a3300;border:0;border-radius:10px;padding:10px;font:900 14px system-ui,sans-serif;letter-spacing:1px}
 #con{text-align:center;font-weight:800}
+#cbk{padding:9px;border:0;border-radius:8px;background:#3a4166;color:#fff;font:800 12px system-ui,sans-serif}
+#bkp{display:none;position:fixed;inset:0;z-index:26;background:rgba(5,8,20,.8);align-items:center;justify-content:center;color:#fff;pointer-events:auto}
+#bkb{width:min(460px,92vw);display:flex;flex-direction:column;gap:8px;background:#282c38;border:3px solid #ffd24a;border-radius:16px;padding:12px}
+#bkt{height:70px;font-size:16px;border-radius:8px;resize:none;-webkit-user-select:text;user-select:text;touch-action:auto}
+#bkb div{display:flex;gap:6px}#bkb div button{flex:1;padding:9px 4px;border:0;border-radius:8px;background:#ffd24a;color:#4a3300;font:800 12px system-ui,sans-serif}
+.sq canvas,.sk canvas{image-rendering:auto!important}
 </style>
 </head>
 <body>
@@ -208,10 +214,11 @@ body.inlobby.cosm{background:#0a1030 radial-gradient(ellipse at 24% 72%,#2f4aa8 
 <label><span>Sensibilidade da câmera<b id='csenv'></b></span><input type='range' id='csen' min='40' max='200'></label>
 <label><span>Tamanho do HUD<b id='chsv'></b></span><input type='range' id='chs' min='70' max='130'></label>
 <label><span>Opacidade dos botões<b id='chov'></b></span><input type='range' id='cho' min='30' max='100'></label></div>
-<div id='ctg'><button id='cmm'></button><button id='ccr'></button><button id='csh'></button></div><button id='cback'>VOLTAR</button></div></div><div id='lmenu'><div id='mis'><div id='misl'></div><button id='mism'>ver mais</button></div><div id='lmode'><button id='msolo' class='on'>SOLO</button><button id='mduo'>DUPLA</button></div><button id='lplay'>JOGAR</button><div id='lst'></div></div></div>
+<div id='ctg'><button id='cmm'></button><button id='ccr'></button><button id='csh'></button></div><button id='cbk'>SALVAR / RESTAURAR PROGRESSO</button><button id='cback'>VOLTAR</button></div></div><div id='lmenu'><div id='mis'><div id='misl'></div><button id='mism'>ver mais</button></div><div id='lmode'><button id='msolo' class='on'>SOLO</button><button id='mduo'>DUPLA</button></div><button id='lplay'>JOGAR</button><div id='lst'></div></div></div>
 <div id="rot">Gire o celular para a horizontal para jogar</div>
 <canvas id="lbg"></canvas>
 <div id='mall'><div id='mbox'><div id='mhd'><b>MISSÕES</b><button id='mfe'>FECHAR</button></div><div id='mgrid'></div></div></div><div id='mok'></div>
+<div id='bkp'><div id='bkb'><b>SEU PROGRESSO</b><small>Copie o código e guarde. Para restaurar, apague o texto, cole o código salvo e toque em RESTAURAR.</small><textarea id='bkt' spellcheck='false'></textarea><div><button id='bkc'>COPIAR</button><button id='bkr'>RESTAURAR</button><button id='bkf'>FECHAR</button></div></div></div>
 <script>
 /* cenário do lobby: praça de Natal com a torre do relógio */
 (()=>{const cv=document.getElementById('lbg'),x=cv.getContext('2d'),bg=document.createElement('canvas'),g=bg.getContext('2d');
