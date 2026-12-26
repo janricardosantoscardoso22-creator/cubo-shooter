@@ -175,6 +175,9 @@ body.inlobby.cosm{background:#0a1030 radial-gradient(ellipse at 24% 72%,#2f4aa8 
 .sq canvas,.sk canvas{image-rendering:auto!important}
 .sq canvas,.sk canvas{position:static!important;inset:auto!important;width:100%!important;height:100%!important;object-fit:contain}
 .sk{overflow:hidden;min-width:0;min-height:0}
+#bkp{align-items:flex-start;padding-top:calc(env(safe-area-inset-top,0px) + 6px)}
+#bkb{gap:6px;padding:8px 10px}
+#bkt{height:36px;flex:none}
 </style>
 </head>
 <body>
@@ -220,7 +223,7 @@ body.inlobby.cosm{background:#0a1030 radial-gradient(ellipse at 24% 72%,#2f4aa8 
 <div id="rot">Gire o celular para a horizontal para jogar</div>
 <canvas id="lbg"></canvas>
 <div id='mall'><div id='mbox'><div id='mhd'><b>MISSÕES</b><button id='mfe'>FECHAR</button></div><div id='mgrid'></div></div></div><div id='mok'></div>
-<div id='bkp'><div id='bkb'><b>SEU PROGRESSO</b><small>Copie o código e guarde. Para restaurar, apague o texto, cole o código salvo e toque em RESTAURAR.</small><textarea id='bkt' spellcheck='false'></textarea><div><button id='bkc'>COPIAR</button><button id='bkr'>RESTAURAR</button><button id='bkf'>FECHAR</button></div></div></div>
+<div id='bkp'><div id='bkb'><b>SEU PROGRESSO</b><textarea id='bkt' spellcheck='false'></textarea><div><button id='bkc'>COPIAR</button><button id='bkv'>COLAR</button><button id='bkr'>RESTAURAR</button><button id='bkf'>FECHAR</button></div><small>Copie o código e guarde. Para restaurar, toque em COLAR e depois em RESTAURAR.</small></div></div>
 <script>
 /* cenário do lobby: praça de Natal com a torre do relógio */
 (()=>{const cv=document.getElementById('lbg'),x=cv.getContext('2d'),bg=document.createElement('canvas'),g=bg.getContext('2d');
@@ -294,6 +297,13 @@ requestAnimationFrame(loop)})();
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="sons.js"></script>
 <script src="jogo.js"></script>
+<script>
+// botão COLAR: preenche o campo sem abrir o teclado
+(()=>{const b=document.getElementById('bkv'),t=document.getElementById('bkt');if(!b||!t)return;
+const aviso=m=>{b.textContent=m;setTimeout(()=>b.textContent='COLAR',2500)};
+b.onclick=async()=>{t.blur();try{const v=(await navigator.clipboard.readText()).trim();if(!v){aviso('NADA COPIADO');return}t.value=v;aviso('COLADO ✓')}
+catch(e){t.value='';t.focus();aviso('COLE NO CAMPO')}}})();
+</script>
 <script>
 /* bloqueia zoom por toque duplo e pinça (iOS / tela de início) */
 (()=>{let last=0,x=0,y=0;const o={passive:false};
