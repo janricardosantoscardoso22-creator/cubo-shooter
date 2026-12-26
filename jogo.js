@@ -1093,11 +1093,22 @@ const ri=new THREE.InstancedMesh(ripa,L(0xf1ede2),ripas.length),ob=new THREE.Obj
 // neve nas copas, pinheiros e arbustos (segue o formato das folhas)
 if(NATAL){
 S.children.filter(o=>o.isInstancedMesh&&(o.geometry===copa||o.geometry===pinho)).forEach(o=>S.remove(o));
-const galho=new THREE.CanvasTexture(document.createElement('canvas'));pinta(galho,256,128,'rgba(0,0,0,0)',x=>{const ag=(cor,n,c,l,sobe)=>{for(let i=0;i<n;i++){const u=rnd(0,235),a=(1-u/256)*c;linha(x,u,64+sobe,u+rnd(12,30),64+sobe+rnd(-a,a),cor,l)}};linha(x,0,64,240,64,'#4a3324',8);ag('#1e4a34',150,60,6,0);ag('#3d7a4a',90,52,4,0);ag('#c9dcf0',120,44,7,-3);ag('#ffffff',130,34,6,-5)});
+const galho=new THREE.CanvasTexture(document.createElement('canvas'));pinta(galho,256,128,'rgba(0,0,0,0)',x=>{const ag=(cor,n,c,l,sobe)=>{for(let i=0;i<n;i++){const u=rnd(0,235),a=(1-u/256)*c;linha(x,u,64+sobe,u+rnd(12,30),64+sobe+rnd(-a,a),cor,l)}};linha(x,0,64,240,64,'#4a3324',8);ag('#1e4a34',260,62,9,0);ag('#3d7a4a',170,54,6,0);ag('#c9dcf0',80,36,8,-3);ag('#ffffff',90,28,7,-4)});
 const gm=L(0xffffff,{map:galho,alphaTest:.35,side:THREE.DoubleSide,emissive:0x333c48});
-const pino=(niv,larg,base)=>{const l=[];for(let i=0;i<niv;i++){const t=i/niv,R=larg*(1-t*.82),y=base+i*(6.6-base)/niv;for(let k=0;k<7;k++){const g=new THREE.PlaneGeometry(R,R*.72,3,1).rotateX(-Math.PI/2).translate(R/2,0,0),p=g.attributes.position,n=g.attributes.normal;for(let j=0;j<p.count;j++){const d=p.getX(j)/R;p.setY(j,y+R*.22*(1-d)-d*d*R*.22);n.setXYZ(j,0,1,0)}l.push(g.rotateY(k*.898+i*.45))}}l.push(new THREE.PlaneGeometry(1.1,.6).rotateZ(1.571).translate(0,6.8,0),new THREE.PlaneGeometry(1.1,.6).rotateZ(1.571).rotateY(1.571).translate(0,6.8,0));return junta(l)};
-const fino=new THREE.CylinderGeometry(.08,.34,6.4,7).translate(0,3.2,0);S.children.filter(o=>o.isInstancedMesh&&o.geometry===tronco).forEach(o=>S.remove(o));
-lote(fino,MT,ARV);lote(pino(9,2.3,1.9),gm,redondas);lote(pino(11,1.7,1.5),gm,pinheiros);
+const pino=(niv,larg,base)=>{const l=[];for(let i=0;i<niv;i++){const t=i/niv,R=larg*(1-t*.82),y=base+i*(6.6-base)/niv;for(let k=0;k<9;k++){const g=new THREE.PlaneGeometry(R,R*.85,3,1).rotateX(-Math.PI/2).translate(R/2,0,0),p=g.attributes.position,n=g.attributes.normal;for(let j=0;j<p.count;j++){const d=p.getX(j)/R;p.setY(j,y+R*.22*(1-d)-d*d*R*.22);n.setXYZ(j,0,1,0)}l.push(g.rotateY(k*.698+i*.4))}}l.push(new THREE.PlaneGeometry(1.1,.6).rotateZ(1.571).translate(0,6.8,0),new THREE.PlaneGeometry(1.1,.6).rotateZ(1.571).rotateY(1.571).translate(0,6.8,0));return junta(l)};
+// neve que acompanha o formato das folhas
+const nv=new THREE.CanvasTexture(document.createElement('canvas'));pinta(nv,256,256,'#eef4fc',(x,w,h)=>manchas(x,w,h,260,['#ffffff','#d5e3f5','#f8fbff'],5,16));
+const neve=L(0xffffff,{map:nv,side:THREE.DoubleSide});
+const topo=(r,x,y,z)=>{const g=bola(r*1.035,0,0,0),p=g.attributes.position,n=g.attributes.normal,u=g.attributes.uv,P=[],N=[],U=[];for(let i=0;i<p.count;i+=3){const ny=(n.getY(i)+n.getY(i+1)+n.getY(i+2))/3;if(ny<.3+.18*Math.sin(n.getX(i)*11)*Math.sin(n.getZ(i)*13))continue;for(let k=i;k<i+3;k++){P.push(p.getX(k)+x,p.getY(k)+y,p.getZ(k)+z);N.push(n.getX(k),n.getY(k),n.getZ(k));U.push(u.getX(k),u.getY(k))}}const q=new THREE.BufferGeometry();q.setAttribute('position',new THREE.Float32BufferAttribute(P,3));q.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));q.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));return q};
+// 4 tipos de árvore: pinheiro cheio, pinheiro alto, pinheiro baixo e largo, árvore de copa nevada
+S.children.filter(o=>o.isInstancedMesh&&o.geometry===tronco).forEach(o=>S.remove(o));
+const tipo=k=>ARV.filter((a,i)=>(i*7+(i>>2))%4===k);
+const fino=new THREE.CylinderGeometry(.08,.34,5.6,7).translate(0,2.8,0);
+lote(fino,MT,[0,1,2].flatMap(tipo));
+lote(pino(9,2.3,1.5),gm,tipo(0));lote(pino(12,1.6,1.3),gm,tipo(1));lote(pino(6,2.8,1.9),gm,tipo(2));
+const frondosa=tipo(3);lote(tronco,MT,frondosa);
+lote(copa,folhas('#2f6646',['#24533a','#3f7d52','#7fa890','#cfe0ee']),frondosa);
+lote(junta([topo(1.6,0,4.5,0),topo(1.05,-1.05,3.9,.2),topo(1.05,1.1,4,-.2),topo(1,.1,3.9,1),topo(1,-.1,4.1,-1),topo(.95,.2,5.5,.1)]),neve,frondosa,false);
 lote(junta([topo(.55,0,.4,0),topo(.38,.45,.3,.1)]),neve,arb,false);
 S.children.forEach(o=>{if(o.material&&o.material.map===tc)o.material.color.setHex(0xe4eefc)})}
 // casas grandes, com cômodos, móveis e algumas com 2 andares
